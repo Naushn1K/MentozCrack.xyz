@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MentozCrack.cc — Начало великого</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дерзкий игровой бренд, но собранный и точный, как хороший клиент
+   IDEA: сайт как экран игры с включёнными визуалами: ESP-рамка, скелет и голограммы меню вокруг персонажа
+   PICTURE: собственный 3D-рендер блочного персонажа на WebGL с ESP box, skeleton, обводкой и плавающими панелями
+   COLOUR and TYPE: чёрно-синяя ночь #04060c, электрический синий #3d7bff и циан #39d0ff, фиолет для перелива; Unbounded + Manrope + JetBrains Mono
+   LAYOUT: стеклянная шапка, 3D-герой, вкладки: Функции (копия меню), Маркет конфигов, Купить, Поддержка, Профиль */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{color-scheme:dark;--bg:#04060c;--bg2:#070b14;--panel:#0a101c;--panel2:#0e1525;--ink:#eaf0ff;--mute:#8d97b2;--dim:#5b6580;--line:rgba(120,160,255,.12);--line2:rgba(140,180,255,.26);--acc:#3d7bff;--acc2:#39d0ff;--vio:#8b5cff;--ok:#3ddc97;--warn:#ffb547;--bad:#ff4d6d;--r:18px;--grad:linear-gradient(135deg,var(--acc),var(--acc2));--holo:conic-gradient(from var(--ang),var(--acc),var(--acc2),var(--vio),#ff5ccf,var(--acc))}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:100px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 80% -10%,rgba(61,123,255,.16),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(139,92,255,.10),transparent 60%),linear-gradient(rgba(120,160,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(120,160,255,.035) 1px,transparent 1px) 0 0/44px 44px}
+a{color:var(--acc2);text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+.d{font-family:Unbounded,Manrope,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+kbd{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:6px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--mute);white-space:nowrap}
+.gt{background:linear-gradient(90deg,#fff,#9cc4ff,var(--acc2),#b9a3ff,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gt 8s linear infinite}
+@keyframes gt{to{background-position:300% 0}}
+@keyframes spin{to{--ang:360deg}}
+.hb{position:relative}
+.hb::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:var(--holo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;opacity:0;transition:opacity .35s}
+.hb:hover::after,.hb.on::after{opacity:1}
+
+/* loader */
+.boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(560px 400px at 50% 45%,rgba(61,123,255,.22),transparent 70%),var(--bg);transition:opacity .7s,visibility .7s}
+.boot.done{opacity:0;visibility:hidden}
+.blogo{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.blogo svg{width:84px;height:84px;filter:drop-shadow(0 0 22px rgba(57,208,255,.6))}
+.blogo .rg{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--ang),transparent 0 20%,var(--acc),var(--acc2),var(--vio),transparent 80%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:spin 1.1s linear infinite}
+.bname{font:700 26px Unbounded,sans-serif;letter-spacing:-.02em}
+.bbar{width:260px;height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--vio));box-shadow:0 0 12px var(--acc2);transition:width .35s}
+.blog{font:12.5px/1.7 "JetBrains Mono",monospace;color:var(--mute);height:66px;width:300px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.blog b{color:var(--ok);font-weight:500}
+.rbar{position:fixed;top:0;left:0;height:3px;width:0;z-index:90;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--vio));box-shadow:0 0 12px var(--acc2);opacity:0;pointer-events:none}
+.rbar.go{animation:rb .7s ease-out}
+@keyframes rb{0%{width:0;opacity:1}70%{width:85%;opacity:1}100%{width:100%;opacity:0}}
+
+/* header */
+.hdr{position:fixed;top:12px;left:0;right:0;z-index:40;padding:0 max(2vw,12px)}
+.hbar{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:64px;padding:8px 9px 8px 16px;border-radius:18px;background:rgba(7,11,22,.7);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font:700 16px Unbounded,sans-serif;letter-spacing:-.01em;white-space:nowrap;margin-right:4px}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 0 10px rgba(57,208,255,.45))}
+.logo i{font-style:normal;color:var(--acc2)}
+.tabs{position:relative;display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;position:relative;z-index:1;display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;color:var(--mute);font-size:14.5px;font-weight:600;white-space:nowrap;transition:color .2s}
+.tabs a:hover,.tabs a.on{color:var(--ink)}
+.tabs a b{font:600 11px "JetBrains Mono",monospace;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--mute)}
+.tabs a.on b{background:rgba(61,123,255,.35);color:#fff}
+.ind{position:absolute;z-index:0;top:4px;left:0;width:0;height:38px;border-radius:10px;background:linear-gradient(135deg,rgba(61,123,255,.28),rgba(57,208,255,.14));box-shadow:inset 0 0 0 1px rgba(90,150,255,.45),0 0 24px -6px var(--acc);transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sp{flex:1}
+.ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);cursor:pointer;flex:none}
+.ib:hover{color:var(--ink);border-color:var(--line2)}
+.hw{position:relative}
+.me{display:flex;align-items:center;gap:9px;height:44px;padding:0 12px 0 5px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-weight:700;font-size:14px}
+.me:hover{border-color:var(--line2)}
+.bal{font:600 12px "JetBrains Mono",monospace;color:var(--acc2);padding:2px 8px;border-radius:99px;background:rgba(57,208,255,.1);white-space:nowrap}
+.dd{position:absolute;top:calc(100% + 10px);right:0;z-index:5;width:min(290px,calc(100vw - 32px));padding:6px;border-radius:14px;border:1px solid var(--line2);background:rgba(9,13,24,.97);box-shadow:0 24px 60px rgba(0,0,0,.6);display:none;animation:pop .2s}
+.dd.open{display:block}
+.dd a,.dd button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
+.dd a:hover,.dd button:hover{background:rgba(255,255,255,.06)}
+.dd .hd2{padding:10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;font-weight:700}
+.dd .hd2 small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.09)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pr{background:linear-gradient(135deg,#4b86ff,#2f6bff 50%,#2aa8ff);border-color:transparent;color:#fff;box-shadow:0 10px 30px rgba(47,107,255,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.pr::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-130%);animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{55%,100%{transform:translateX(130%)}}
+.btn.pr:hover{box-shadow:0 14px 40px rgba(47,107,255,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.sm{height:40px;padding:0 14px;font-size:14px}
+.btn.dg{color:#ffb3c0;border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.08)}
+.btn.on{border-color:rgba(57,208,255,.55);background:rgba(57,208,255,.12);color:var(--acc2)}
+
+/* hero */
+.hero{position:relative;min-height:min(860px,100vh);display:flex;align-items:center;overflow:hidden;padding:110px 0 40px}
+.hero.compact{min-height:0;padding:128px 0 26px}
+.hero.compact .stage,.hero.compact .hl,.hero.compact .bigword{display:none}
+.bigword{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);white-space:nowrap;font:800 clamp(120px,20vw,280px)/1 Unbounded,sans-serif;color:transparent;-webkit-text-stroke:1px rgba(120,170,255,.10);pointer-events:none;user-select:none;animation:mq2 60s linear infinite;letter-spacing:-.02em}
+@keyframes mq2{from{transform:translate(0,-50%)}to{transform:translate(-50%,-50%)}}
+#pcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hgrid{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);width:100%;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:20px;align-items:center}
+.compact .hgrid{grid-template-columns:minmax(0,1fr)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:rgba(10,16,30,.6);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.6)}70%,100%{box-shadow:0 0 0 8px rgba(61,220,151,0)}}
+.ttl{display:block;width:min(100%,640px);height:auto;overflow:visible;margin:0 0 4px}
+.ttl text{font:800 76px Unbounded,sans-serif;letter-spacing:-2px}
+.t-st{fill:none;stroke:url(#tg);stroke-width:1.6;stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 2.4s cubic-bezier(.6,.1,.3,1) .5s forwards}
+.t-fl{fill:url(#tg);opacity:0;animation:fillin 1.2s ease 2.1s forwards;filter:drop-shadow(0 0 18px rgba(61,123,255,.55))}
+.t-g1,.t-g2{opacity:0;animation:glitch 7s steps(1) 3.4s infinite}
+.t-g1{fill:#39d0ff}.t-g2{fill:#ff3d8b;animation-delay:3.45s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{opacity:1}}
+@keyframes glitch{0%,92%,100%{opacity:0;transform:none}93%{opacity:.7;transform:translate(-3px,1px)}95%{opacity:.6;transform:translate(3px,-2px)}97%{opacity:.5;transform:translate(-1px,2px)}}
+.tagl{font:600 clamp(20px,2.4vw,30px)/1.25 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 20px;min-height:1.3em}
+.tagl .cur{display:inline-block;width:3px;height:.95em;background:var(--acc2);margin-left:4px;vertical-align:-.1em;box-shadow:0 0 10px var(--acc2);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{font-size:17.5px;color:#aeb8d2;margin:0 0 30px;max-width:33em}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.hstats{display:flex;gap:34px;flex-wrap:wrap;margin-top:40px}
+.hstats b{display:block;font:700 28px Unbounded,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hstats span{font-size:14px;color:var(--mute)}
+.compact h1{font:700 clamp(28px,3.6vw,44px)/1.1 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+.crumb a{color:var(--mute)}.crumb a:hover{color:var(--ink)}
+.stage{position:relative;height:min(700px,80vh);min-height:520px}
+.stage::before{content:"";position:absolute;left:50%;top:52%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(61,123,255,.35),rgba(57,208,255,.08) 45%,transparent 70%);filter:blur(10px);pointer-events:none}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%}
+#gl{cursor:grab;touch-action:pan-y}#gl:active{cursor:grabbing}
+#ov{pointer-events:none}
+.nogl #gl{display:none}
+.hp{position:absolute;z-index:3;padding:13px 15px;border-radius:16px;background:linear-gradient(180deg,rgba(22,36,70,.55),rgba(8,13,26,.62));border:1px solid rgba(120,170,255,.32);box-shadow:inset 0 0 0 1px rgba(57,208,255,.06),0 20px 60px rgba(0,30,120,.35),0 0 36px rgba(61,123,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;pointer-events:none;animation:fl 7s ease-in-out infinite}
+.hp h5{margin:0 0 8px;font:600 15px Unbounded,sans-serif;letter-spacing:-.01em}
+.hp small{color:var(--mute);font-size:12px}
+.hp1{left:-3%;top:16%;width:186px;transform:perspective(900px) rotateY(14deg) rotateX(4deg)}
+.hp2{right:-2%;top:6%;width:232px;transform:perspective(900px) rotateY(-16deg) rotateX(5deg);animation-delay:-2s}
+.hp3{right:-1%;bottom:22%;width:214px;transform:perspective(900px) rotateY(-12deg) rotateX(-4deg);animation-delay:-4s}
+@keyframes fl{50%{translate:0 -12px}}
+.sl{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin:10px 0 4px}
+.sl i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--grad);box-shadow:0 0 10px var(--acc2)}
+.sl i::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--acc2)}
+.chs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chs span{padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:600;color:#c6d2f0;transition:.3s}
+.chs span.on{background:var(--grad);color:#fff;box-shadow:0 0 12px rgba(57,208,255,.5)}
+.th{display:flex;gap:10px;align-items:center}
+.th canvas{width:40px;height:40px;border-radius:10px;image-rendering:pixelated;background:#111a2e}
+.hpb{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.hpb i{display:block;height:100%;border-radius:inherit;transition:width .3s,background .3s}
+.espbar{position:absolute;z-index:4;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:16px;background:rgba(8,12,24,.75);border:1px solid var(--line2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:max-content;max-width:100%}
+.espbar button{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:700;cursor:pointer}
+.espbar button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.espbar button[aria-pressed=true]{color:var(--ink)}
+.sw{position:relative;width:30px;height:17px;border-radius:99px;background:#2a2f38;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#6c7280;transition:transform .25s,background .25s}
+[aria-pressed=true]>.sw,.sw.on{background:linear-gradient(90deg,#3d7bff,#39d0ff)}
+[aria-pressed=true]>.sw::after,.sw.on::after{transform:translateX(13px);background:#fff}
+.hl{position:absolute;z-index:3;left:50%;bottom:62px;transform:translateX(-50%);font-size:12.5px;color:var(--dim);white-space:nowrap;pointer-events:none}
+
+/* sections */
+.page{padding:20px 0 70px}
+.sec{margin:0 0 64px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.sh h2{font:700 clamp(24px,3vw,36px)/1.1 Unbounded,sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.sh p{margin:6px 0 0;color:var(--mute);max-width:40em}
+.view-in{animation:vin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(12px)}}
+.js-rv .rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js-rv .rv.in{opacity:1;transform:none}
+.sk{border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(100deg,rgba(255,255,255,.025) 30%,rgba(120,160,255,.08) 50%,rgba(255,255,255,.025) 70%);background-size:300% 100%;animation:skl 1.1s linear infinite;margin-bottom:14px}
+@keyframes skl{from{background-position:100% 0}to{background-position:-200% 0}}
+.card{position:relative;border-radius:var(--r);background:linear-gradient(180deg,rgba(16,24,44,.7),rgba(9,14,26,.7));border:1px solid var(--line);padding:22px;overflow:hidden;color:var(--ink)}
+.spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--x,50%) var(--y,50%),rgba(61,123,255,.18),transparent 45%)}
+.spot:hover::before{opacity:1}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.fi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--grad);box-shadow:0 12px 28px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.3);color:#fff;margin-bottom:16px}
+.fi svg.i{width:23px;height:23px}
+.card h3{margin:0 0 8px;font:600 18px Unbounded,sans-serif;letter-spacing:-.02em}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:700;background:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+.c-legit{color:#3ddc97}.c-semi{color:#39d0ff}.c-rage{color:#ff4d6d}.c-visual{color:#b18cff}.c-move{color:#ffb547}.c-util{color:#8fb3ff}.c-demo{color:#ff7ad9}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);cursor:pointer;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed=true]{color:#fff;border-color:rgba(57,208,255,.55);background:linear-gradient(135deg,rgba(61,123,255,.3),rgba(57,208,255,.14))}
+.chip b{font:600 11.5px "JetBrains Mono",monospace;color:var(--mute)}
+.tool{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tool .r2{display:flex;gap:10px;flex-wrap:wrap}
+.inp{height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(4,7,14,.8);padding:0 14px;font-size:16px;color:var(--ink);width:100%}
+.inp:focus{outline:none;border-color:rgba(57,208,255,.6);box-shadow:0 0 0 4px rgba(57,208,255,.14)}
+textarea.inp{height:auto;min-height:110px;padding:12px 14px;resize:vertical;display:block;line-height:1.55}
+select.inp{cursor:pointer;width:auto}
+.tool .inp:not(select){width:250px}
+.stats3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stats3 div{background:rgba(9,14,26,.92);padding:22px 24px}
+.stats3 b{display:block;font:700 clamp(26px,3vw,38px)/1.1 Unbounded,sans-serif;letter-spacing:-.03em}
+.stats3 span{color:var(--mute);font-size:14px}
+.quick .t-st{animation-duration:1.1s;animation-delay:0s}.quick .t-fl{animation-delay:.7s}.quick .t-g1,.quick .t-g2{animation-delay:2s}
+.faq details{border-radius:14px;border:1px solid var(--line);background:rgba(9,14,26,.7);padding:0 20px;margin-bottom:10px;transition:border-color .2s}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{min-height:60px;display:flex;align-items:center;gap:14px;font-weight:700;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font:400 26px Unbounded,sans-serif;color:var(--acc2);transition:rotate .25s}
+.faq details[open] summary::after{rotate:45deg}
+.faq p{margin:0 0 18px;color:#aeb8d2}
+.empty{padding:44px 20px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--dim)}
+
+/* client menu replica */
+.cm{--cb:#0d0f12;--cp:#121418;--cl:#24272c;--ct:#ececee;--cm:#8b8e94;display:grid;grid-template-columns:240px minmax(0,1fr);border-radius:20px;border:1px solid var(--cl);background:radial-gradient(500px 300px at 0 0,rgba(61,123,255,.07),transparent 60%),var(--cb);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02);overflow:hidden;min-height:640px}
+.cms{border-right:1px solid var(--cl);display:flex;flex-direction:column;padding:0 16px 0}
+.cms .lg{height:84px;display:grid;place-items:center;border-bottom:1px solid var(--cl);margin:0 -16px 20px}
+.cms .lg svg{width:40px;height:40px}
+.cms h6{margin:14px 6px 8px;font:600 12px Manrope,sans-serif;color:#5d6068;letter-spacing:.06em}
+.cms button{display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#a3a6ad;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:4px;transition:.2s}
+.cms button svg.i{width:20px;height:20px}
+.cms button:hover{color:var(--ct);background:rgba(255,255,255,.03)}
+.cms button[aria-pressed=true]{color:var(--ct);border-color:#3a3e45;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.cmu{margin-top:auto;border-top:1px solid var(--cl);padding:16px 6px;margin-inline:-16px;padding-inline:22px;display:flex;align-items:center;gap:10px}
+.cmu b{display:block;font-size:14px}.cmu small{color:var(--cm);font-size:11.5px}
+.cmm{display:flex;flex-direction:column;min-width:0}
+.cmt{display:flex;gap:10px;padding:18px 20px;border-bottom:1px solid var(--cl)}
+.cmt label{flex:1;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--cl);background:#0a0c0e;color:var(--cm)}
+.cmt input{flex:1;border:0;background:transparent;outline:none;font-size:15px;color:var(--ct)}
+.cmt .ib{border-color:var(--cl);background:#0a0c0e;border-radius:10px}
+.cmc{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.cmcol{display:flex;flex-direction:column;gap:20px}
+.grpc{border-radius:14px;border:1px solid var(--cl);background:var(--cp);overflow:hidden}
+.grpc header{display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 16px;border-bottom:1px solid var(--cl);font-size:19px;font-weight:700;color:var(--ct)}
+.grpc header svg{width:16px;height:16px;color:#cfd1d6}
+.mr{display:flex;align-items:center;gap:8px;min-height:66px;padding:0 16px;border-bottom:1px solid #1b1e22;transition:background .2s}
+.mr:last-child{border-bottom:0}
+.mr:hover{background:rgba(255,255,255,.02)}
+.mr .mn{flex:1;text-align:left;border:0;background:transparent;color:var(--cm);font-size:17px;font-weight:600;cursor:pointer;padding:10px 0}
+.mr.on .mn{color:var(--ct)}
+.mr .dots{width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:#cfd1d6;cursor:pointer;display:grid;place-items:center;font:700 16px Manrope,sans-serif;letter-spacing:1px}
+.mr .dots:hover{background:rgba(255,255,255,.06)}
+.tg{position:relative;width:52px;height:28px;border-radius:99px;border:0;background:#2b2e33;cursor:pointer;flex:none;transition:background .25s}
+.tg::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#45484e;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .25s}
+.tg[aria-pressed=true]{background:#8e9196}
+.tg[aria-pressed=true]::after{transform:translateX(24px);background:#fff}
+.mset{padding:0 16px 14px;background:rgba(0,0,0,.18);border-bottom:1px solid #1b1e22;animation:vin .3s}
+.mset p{margin:0;padding:12px 0;color:#b8bbc2;font-size:14px;line-height:1.5}
+.srow{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:8px 0;font-size:13.5px;color:#a3a6ad}
+.srow output{font:600 12.5px "JetBrains Mono",monospace;color:var(--ct);text-align:right}
+.srow input[type=range]{width:100%;accent-color:#e6e7ea}
+.opts{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/4}
+.opts button{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--cl);background:#0c0e10;color:var(--cm);font-size:12.5px;font-weight:600;cursor:pointer}
+.opts button[aria-pressed=true]{color:#0d0f12;background:#e6e7ea;border-color:#e6e7ea}
+.mpane{padding:20px;display:flex;flex-direction:column;gap:14px}
+.prow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--cl);background:var(--cp);flex-wrap:wrap}
+.prow b{font-size:16px;color:var(--ct)}.prow small{display:block;color:var(--cm);font-size:12.5px}
+.prow .sp{flex:1}
+.prow .inp{height:40px;width:110px;background:#0a0c0e;border-color:var(--cl)}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.rf{display:flex;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(9,14,26,.7)}
+.rf .ri{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(61,123,255,.14);color:var(--acc2)}
+.rf b{font-size:16px}.rf p{margin:4px 0 0;color:#aeb8d2;font-size:14.5px;line-height:1.5}
+.rf .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rf .meta span{font:500 11.5px "JetBrains Mono",monospace;color:var(--mute);padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.05)}
+
+/* market */
+.mk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.cc{position:relative;display:flex;flex-direction:column;border-radius:var(--r);border:1px solid var(--line);background:rgba(9,14,26,.8);overflow:hidden;color:var(--ink);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.cc:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 24px 60px -24px rgba(61,123,255,.55)}
+.cpv{position:relative;height:150px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.cpv::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px) 0 0/22px 22px;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
+.cpv .mono2{position:absolute;right:-6px;bottom:-26px;font:800 110px/1 Unbounded,sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.45);letter-spacing:-.06em}
+.cpv .mods{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:5px}
+.cpv .mods span{font:600 11.5px "JetBrains Mono",monospace;padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.35);color:#fff;width:max-content;backdrop-filter:blur(4px)}
+.cpv .pr{position:absolute;right:12px;top:12px;font:700 13px Unbounded,sans-serif;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+.ccb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ccb h3{margin:0;font:600 17px Unbounded,sans-serif;letter-spacing:-.02em;line-height:1.25}
+.ccb p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.5;flex:1}
+.ccf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);padding-top:12px;border-top:1px solid var(--line)}
+.au{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700}
+.stars{color:#ffc857;white-space:nowrap;letter-spacing:1px}
+.own{position:absolute;left:12px;bottom:12px;font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;background:var(--ok);color:#03140c}
+.av{position:relative;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 15px Unbounded,sans-serif;color:#06101f;background:linear-gradient(140deg,var(--a1),var(--a2));flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.xs{width:24px;height:24px;border-radius:8px;font-size:10px}
+.av.lg{width:118px;height:118px;border-radius:30px;font-size:44px;border:4px solid #070b14}
+.role{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,currentColor 15%,transparent);white-space:nowrap}
+.r-dev{color:#39d0ff}.r-mod{color:#3ddc97}.r-creator{color:#b18cff}.r-prem{color:#ffc857}.r-user{color:#8fb3ff}
+.det{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.det .cpv{height:240px;border-radius:var(--r)}
+.det .cpv .mono2{font-size:200px;bottom:-50px}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px}
+.box{border-radius:var(--r);border:1px solid var(--line);background:rgba(9,14,26,.8);padding:20px}
+.box h4{margin:0 0 14px;font:600 15px Unbounded,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.box h4 small{margin-left:auto;font:500 13px Manrope,sans-serif;color:var(--mute)}
+.price{font:800 34px Unbounded,sans-serif;letter-spacing:-.03em}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.kv div:last-child{border:0}.kv span{color:var(--mute)}
+.mlist{display:flex;flex-wrap:wrap;gap:8px}
+.mlist span{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.mlist span i{width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+.rvw{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rvw:last-child{border:0}
+.rvw p{margin:4px 0 0;color:#c3cbe0;font-size:14.5px}
+.rate{display:flex;gap:4px}
+.rate button{width:36px;height:36px;border:0;background:transparent;color:#3a4258;font-size:24px;cursor:pointer;padding:0}
+.rate button.on{color:#ffc857;text-shadow:0 0 12px rgba(255,200,87,.6)}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;gap:16px;padding:28px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(16,24,44,.8),rgba(8,12,24,.85));overflow:hidden}
+.plan.best{border-color:transparent;background:linear-gradient(180deg,rgba(24,40,80,.9),rgba(8,12,24,.9)) padding-box,var(--holo) border-box;border:1.5px solid transparent;animation:spin 6s linear infinite;box-shadow:0 30px 80px -30px rgba(61,123,255,.7)}
+.plan h3{margin:0;font:700 22px Unbounded,sans-serif}
+.plan .price{font-size:44px}
+.plan .price small{font:600 15px Manrope,sans-serif;color:var(--mute);margin-left:6px}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start;color:#c3cbe0;font-size:15px}
+.plan li svg{color:var(--acc2);margin-top:2px}
+.badge{position:absolute;right:18px;top:18px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--grad);color:#fff}
+
+/* profile */
+.pfh{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#070b14;margin-bottom:18px}
+.pfb{height:clamp(140px,18vw,200px);background-size:220% 220%;animation:bnr 12s ease-in-out infinite alternate}
+@keyframes bnr{to{background-position:100% 100%}}
+.pfm{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;padding:0 24px 22px;margin-top:-56px}
+.pfn{flex:1 1 260px}
+.pfn h2{margin:0;font:700 clamp(26px,3vw,34px)/1.15 Unbounded,sans-serif;letter-spacing:-.03em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pfn p{margin:6px 0 0;color:#aeb8d2}
+.pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.pst div{background:#070b14;padding:16px 22px}
+.pst b{display:block;font:700 22px Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.pst span{font-size:13px;color:var(--mute)}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.subc{display:flex;gap:18px;align-items:center}
+.ring{width:96px;height:96px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.skinp{width:96px;height:192px;image-rendering:pixelated}
+.form{display:grid;gap:18px}
+.fl label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:7px}
+.fl small{display:block;color:var(--dim);font-size:12.5px;margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.swc{display:flex;gap:10px;flex-wrap:wrap}
+.swc button{width:46px;height:46px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:0}
+.swc button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(57,208,255,.45)}
+.swc.bn button{width:88px}
+.upl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.err{color:#ff8aa0;font-size:13.5px;min-height:20px;margin:0}
+.mods-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:6px;max-height:260px;overflow-y:auto;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(4,7,14,.6)}
+.mods-pick label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#c3cbe0;cursor:pointer;padding:4px}
+.mods-pick input{accent-color:var(--acc2);width:16px;height:16px}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:9vh 14px 14px;background:rgba(2,3,8,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto}
+.ov.open{display:flex}
+.dlg,.pal{width:min(470px,100%);border-radius:20px;border:1px solid var(--line2);background:rgba(9,13,24,.97);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px -20px rgba(61,123,255,.5);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.dlg{padding:26px}.dlg.w{width:min(680px,100%)}
+@keyframes pop{from{transform:translateY(12px) scale(.97);opacity:0}}
+.dlg h3{margin:0 0 6px;font:700 22px Unbounded,sans-serif;letter-spacing:-.02em}
+.dlg .sub{margin:0 0 18px;color:var(--mute);font-size:14.5px}
+.dlg .act{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.seg{display:flex;padding:4px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:18px}
+.seg button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,rgba(61,123,255,.35),rgba(57,208,255,.15));color:#fff}
+.demo{font-size:12.5px;color:var(--dim);margin:14px 0 0;display:flex;gap:8px}
+.pal{width:min(640px,100%);overflow:hidden}
+.pin{display:flex;align-items:center;gap:12px;padding:0 16px;height:60px;border-bottom:1px solid var(--line);color:var(--mute)}
+.pin input{flex:1;height:100%;border:0;background:transparent;font-size:17px;outline:none;color:var(--ink)}
+.plist{max-height:min(420px,55vh);overflow-y:auto;padding:8px}
+.plist h5{margin:10px 10px 6px;font-size:12px;font-weight:700;color:var(--dim)}
+.pi{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer}
+.pi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi small{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+.pi.sel{background:rgba(61,123,255,.18)}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:95;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{display:flex;gap:10px;align-items:center;max-width:min(380px,calc(100vw - 32px));padding:13px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(9,13,24,.97);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:14px;font-weight:600;animation:tin .4s cubic-bezier(.2,1.3,.4,1);transition:opacity .3s,transform .3s}
+.toast svg{color:var(--acc2)}
+.toast.out{opacity:0;transform:translateY(8px)}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.95)}}
+footer{border-top:1px solid var(--line);padding:34px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+
+@media(max-width:1180px){.tabs{order:5;width:100%}.hero{padding-top:150px}.hero.compact{padding-top:170px}html{scroll-padding-top:160px}.side{top:150px}}
+@media(max-width:1500px) and (min-width:1181px){.dl-t{display:none}}
+@media(max-width:1080px){.hgrid{grid-template-columns:minmax(0,1fr)}.stage{order:-1;height:560px;min-height:0}.det,.pg{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:900px){.cm{grid-template-columns:minmax(0,1fr)}.cms{border-right:0;border-bottom:1px solid var(--cl);padding:0 12px 12px}.cms .lg{display:none}.cms h6{display:none}.cms nav{display:flex;gap:6px;overflow-x:auto;padding-top:12px}.cms button{width:auto;flex:none;margin:0;height:42px}.cmu{display:none}.cmc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.dl-t{display:none}.logo span.nm{display:none}.me .nmx,.me .bal{display:none}.me{padding:0 5px}.stage{height:460px}.hp1,.hp2{display:none}.hp3{right:0;bottom:70px;width:190px}.espbar button{padding:0 8px;font-size:12px}.espbar .sw{display:none}.espbar button[aria-pressed=true]{background:rgba(57,208,255,.16)}.tool .inp:not(select){width:100%}.pfm{padding:0 16px 18px}.av.lg{width:92px;height:92px;font-size:34px}.srow{grid-template-columns:100px minmax(0,1fr) 54px}.mr .mn{font-size:15.5px}.ttl text{letter-spacing:-3px}.toasts{left:16px;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.t-st{stroke-dashoffset:0}.t-fl{opacity:1}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6aa2ff"/><stop offset="1" stop-color="#39d0ff"/></linearGradient>
+ <symbol id="lg" viewBox="0 0 32 32"><path d="M16 1.8 28.6 9v14L16 30.2 3.4 23V9z" fill="rgba(61,123,255,.14)" stroke="url(#lgG)" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 22V10l7 7.5 7-7.5v12" fill="none" stroke="url(#lgG)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="blogo" aria-hidden="true"><div class="rg"></div><svg><use href="#lg"/></svg></div>
+  <div class="bname">MentozCrack<span style="color:var(--acc2)">.cc</span></div>
+  <div class="bbar"><i id="bbar"></i></div>
+  <div class="blog" id="blog"></div>
+</div>
+<div class="rbar" id="rbar"></div>
+
+<header class="hdr"><div class="hbar">
+  <a class="logo" href="#home" aria-label="MentozCrack.cc, на главную"><svg><use href="#lg"/></svg><span class="nm">MentozCrack<i>.cc</i></span></a>
+  <nav class="tabs" id="tabs" aria-label="Разделы сайта"><span class="ind" id="ind"></span>
+    <a href="#home" data-r="home">Главная</a>
+    <a href="#features" data-r="features">Функции<b id="c-f"></b></a>
+    <a href="#market" data-r="market">Маркет конфигов<b id="c-m"></b></a>
+    <a href="#buy" data-r="buy">Купить</a>
+    <a href="#support" data-r="support">Поддержка</a>
+  </nav>
+  <span class="sp"></span>
+  <button class="ib" id="os" aria-label="Поиск (Ctrl K)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="btn sm" data-act="launcher" aria-label="Скачать лаунчер"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="dl-t">Скачать лаунчер</span></button>
+  <div class="hw" id="ua"></div>
+</div></header>
+
+<section class="hero" id="hero">
+  <canvas id="pcv" aria-hidden="true"></canvas>
+  <div class="bigword" aria-hidden="true">MENTOZCRACK · MENTOZCRACK · MENTOZCRACK · MENTOZCRACK · MENTOZCRACK · MENTOZCRACK · </div>
+  <div class="hgrid">
+    <div id="hin"></div>
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="3D-модель персонажа с включёнными ESP-визуалами. Тяни, чтобы повернуть, кликни, чтобы ударить"></canvas>
+      <canvas id="ov" aria-hidden="true"></canvas>
+      <div class="hp hp1" aria-hidden="true"><h5>Attack Aura</h5><small>Дистанция</small><div class="sl"><i id="hpS" style="width:40%"></i></div><div class="mono" style="display:flex;justify-content:space-between"><small>2.5</small><small id="hpSv" style="color:#fff">3.9</small><small>6.0</small></div><div class="chs"><span class="on">Игроки</span><span class="on">Мобы</span><span>Животные</span></div></div>
+      <div class="hp hp2" aria-hidden="true"><h5>Ambience</h5><small>Время суток</small><div class="chs" id="hpT"><span>Утро</span><span>День</span><span>Вечер</span><span class="on">Ночь</span></div><small style="display:block;margin-top:10px">Небо</small><div class="chs"><span class="on">Не менять</span><span>Тип 1</span><span>Тип 2</span></div></div>
+      <div class="hp hp3" aria-hidden="true"><small style="display:block;margin-bottom:8px">Target HUD</small><div class="th"><canvas id="thc" width="8" height="8"></canvas><div style="flex:1;min-width:0"><b id="thn" style="font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MentozCrack_User</b><div class="mono" style="font-size:12px;color:var(--mute)"><span id="thh">20.0</span> HP · <span id="thd">3.1</span> м</div><div class="hpb"><i id="thb" style="width:100%;background:#3ddc97"></i></div></div></div></div>
+      <div class="espbar" id="espbar" role="group" aria-label="ESP-визуалы на модели"></div>
+      <div class="hl">Тяни — поворот · клик — удар</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap page" id="view" aria-live="polite"></main>
+
+<footer><div class="wrap">
+  <span class="logo"><svg><use href="#lg"/></svg>MentozCrack<i>.cc</i></span>
+  <span class="note" id="fnote">Цены указаны в MentosCoins (MC) — внутренней валюте сайта.</span>
+  <span>© 2026 MentozCrack · Не связан с Mojang Studios и Microsoft</span>
+</div></footer>
+
+<div class="ov" id="pov" role="dialog" aria-modal="true" aria-label="Поиск по сайту"><div class="pal">
+  <div class="pin"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pq" placeholder="Функции, конфиги, авторы, страницы" autocomplete="off" aria-label="Поиск" aria-controls="plist"><kbd>Esc</kbd></div>
+  <div class="plist" id="plist" role="listbox"></div>
+</div></div>
+
+<div class="ov" id="aov" role="dialog" aria-modal="true" aria-labelledby="at"><form class="dlg" id="af" novalidate>
+  <div class="seg" role="group" aria-label="Режим"><button type="button" data-mode="in">Вход</button><button type="button" data-mode="up">Регистрация</button></div>
+  <h3 id="at">Вход</h3><p class="sub" id="asub"></p>
+  <div class="form">
+    <div class="fl"><label for="an">Никнейм</label><input class="inp" id="an" autocomplete="username" maxlength="16"></div>
+    <div class="fl"><label for="ap">Пароль</label><input class="inp" id="ap" type="password" autocomplete="current-password" maxlength="64"></div>
+    <div class="fl" id="ap2w"><label for="ap2">Повтори пароль</label><input class="inp" id="ap2" type="password" autocomplete="new-password" maxlength="64"></div>
+    <p class="err" id="ae" role="alert"></p>
+  </div>
+  <div class="act"><button type="button" class="btn" data-close>Отмена</button><button class="btn pr" id="ago">Войти</button></div>
+  <p class="demo" id="ademo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Демо-режим: сервер не запущен, поэтому аккаунт хранится только в этом браузере.</p>
+</form></div>
+
+<div class="ov" id="cov" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="dlg">
+  <h3 id="ct">Подтверди</h3><p class="sub" id="cm"></p><div id="cinw" style="margin-bottom:14px"></div>
+  <div class="act"><button type="button" class="btn" data-close>Отмена</button><button type="button" class="btn pr" id="cyes">Да</button></div>
+</div></div>
+
+<div class="ov" id="lov" role="dialog" aria-modal="true" aria-labelledby="lt"><div class="dlg">
+  <h3 id="lt">Лаунчер MentozCrack</h3><p class="sub">Один файл: сам скачает нужную версию, обновит клиент и подтянет конфиги из твоей библиотеки.</p>
+  <div class="kv box" style="padding:6px 18px;margin-bottom:16px"><div><span>Система</span><b>Windows 10/11 x64</b></div><div><span>Java</span><b>17 и новее</b></div><div><span>Память</span><b>от 4 ГБ ОЗУ</b></div><div><span>Размер</span><b>≈ 48 МБ</b></div></div>
+  <div class="act"><button type="button" class="btn" data-close>Закрыть</button><button type="button" class="btn pr" data-act="dlexe"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Скачать .exe</button></div>
+</div></div>
+
+<div class="ov" id="pubov" role="dialog" aria-modal="true" aria-labelledby="pt"><form class="dlg w" id="pubf" novalidate>
+  <h3 id="pt">Опубликовать конфиг</h3><p class="sub">Конфиг попадёт в маркет. Функции можно отметить вручную или взять из текущего меню.</p>
+  <div class="form">
+    <div class="fl"><label for="pn">Название<span id="pnc">0/40</span></label><input class="inp" id="pn" maxlength="40"></div>
+    <div class="fl"><label for="pd">Описание</label><textarea class="inp" id="pd" rows="3" maxlength="500" placeholder="Для чего конфиг, как играть с ним, на что обратить внимание"></textarea></div>
+    <div class="two"><div class="fl"><label for="pc">Категория</label><select class="inp" id="pc" style="width:100%"></select></div><div class="fl"><label for="pp">Цена, MC</label><input class="inp" id="pp" type="number" min="0" max="9999" step="1" value="0" inputmode="numeric"><small>0 — бесплатно. Автор получает 80% с каждой продажи</small></div></div>
+    <div class="fl" id="pnw" hidden><label for="pnote">Что изменилось</label><input class="inp" id="pnote" maxlength="140" placeholder="Например: мягче Aim Assist, добавил Backtrack"></div>
+    <div class="fl"><label>Функции в конфиге<button type="button" class="btn sm" data-act="frommenu" style="height:32px">Взять из меню</button></label><div class="mods-pick" id="pmods"></div></div>
+    <div class="fl"><label>Обложка</label><div class="swc" id="pcol"></div></div>
+    <p class="err" id="pube" role="alert"></p>
+  </div>
+  <div class="act"><button type="button" class="btn" data-close>Отмена</button><button class="btn pr" id="pgo">Опубликовать</button></div>
+</form></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script id="mc-core">
+/* MentozCrack core: данные и правила. Этот же блок запускает server.js, поэтому логика сайта и сервера одна. */
+var MC_CORE=(function(){
+"use strict";
+const MENU=[
+{id:'combat',n:'Combat',ic:'sword',g:[
+ ['Fighting',[
+  ['aura','Attack Aura','Автоматически бьёт ближайшую цель в радиусе. Можно выбрать дистанцию, приоритет и типы целей.',[['Дистанция','s',2.5,6,.1,3.9,'бл.'],['Приоритет','o',['Здоровье','Дистанция','Угол'],0],['Цели','c',['Игроки','Мобы','Животные'],[1,1,0]]]],
+  ['novel','No Velocity','Уменьшает отбрасывание от ударов и взрывов.',[['Горизонталь','s',0,100,1,0,'%'],['Вертикаль','s',0,100,1,0,'%']]],
+  ['trig','Trigger Bot','Бьёт сам, когда прицел наведён на цель.',[['Задержка','s',0,300,10,50,'мс'],['Только криты','b',1]]],
+  ['aim','Aim Assist','Плавно доводит прицел до ближайшей цели.',[['Скорость','s',1,10,1,4,''],['Угол обзора','s',30,180,5,90,'°']]],
+  ['autoex','Auto Explosion','Автоматически использует взрывные предметы рядом с целью.',[['Дистанция','s',3,6,.5,4.5,'бл.']]]]],
+ ['Tools',[
+  ['sreset','Sprint Reset','Сбрасывает спринт перед ударом, чтобы каждый удар отбрасывал сильнее.',[['Режим','o',['W-Tap','S-Tap'],0]]],
+  ['tape','Tape Mouse','Зажимает атаку по таймеру без нажатий мыши.',[['Интервал','s',50,1000,10,500,'мс']]],
+  ['btrack','Backtrack','Позволяет попасть по цели в её позиции на несколько тиков назад.',[['Тики','s',1,10,1,4,'']]],
+  ['web','Web Trap','Ставит паутину под цель в ближнем бою.',[['Дистанция','s',2,5,.5,3.5,'бл.']]]]],
+ ['Base',[
+  ['aswap','Auto Swap','Перед ударом сам берёт лучшее оружие из хотбара.',[['Вернуть слот','b',1]]],
+  ['irel','Item Release','Отпускает лук или арбалет в момент полного натяжения.',[['Натяжение','s',3,20,1,20,'тик.']]]]],
+ ['Other',[
+  ['noslot','No Slot Change','Не даёт серверу переключать твой активный слот.',[],1],
+  ['abot','Anti Bot','Отсеивает NPC и фейковых игроков, чтобы функции работали только по живым игрокам.',[['Режим','o',['Мягкий','Строгий'],0]],1],
+  ['nofd','No Friend Damage','Запрещает бить игроков из списка друзей.',[],1]]]]},
+{id:'move',n:'Movement',ic:'move',g:[
+ ['Motion',[
+  ['sprint','Auto Sprint','Бежит всегда, когда ты идёшь вперёд.',[],1],
+  ['noslow','No Slow','Убирает замедление при еде, натяжении лука и блоке щитом.',[['Предметы','c',['Еда','Лук','Щит'],[1,1,0]]]],
+  ['safew','Safe Walk','Не даёт упасть с края блока, пока ты строишь.',[]],
+  ['elytra','Elytra Helper','Подсказывает момент взлёта и стабилизирует полёт на элитрах.',[['Авто-фейерверк','b',0]]]]],
+ ['World',[
+  ['airp','Air Place','Ставит блоки в воздухе на заданной дистанции.',[['Дистанция','s',2,5,.5,4.5,'бл.']]],
+  ['ladder','Fast Ladder','Быстрее поднимается по лестницам и лианам.',[['Скорость','s',1,3,.1,1.5,'×']]],
+  ['parkour','Parkour','Прыгает в последний момент на краю блока.',[]]]]]},
+{id:'vis',n:'Visuals',ic:'eye',g:[
+ ['Render',[
+  ['esp','ESP','Подсвечивает игроков: рамка, скелет, обводка и полоска здоровья.',[['Элементы','c',['Box','Skeleton','Outline','Health'],[1,1,1,1]],['Цвет','o',['Голубой','Белый','По команде'],0]],1],
+  ['tags','Nametags','Крупные ники над игроками: здоровье, броня и дистанция.',[['Масштаб','s',.5,2,.1,1,'×']],1],
+  ['tracers','Tracers','Линии от прицела к игрокам поблизости.',[['Толщина','s',.5,3,.5,1,'px']]],
+  ['chams','Chams','Окрашивает модели игроков, их видно даже за стенами.',[['Прозрачность','s',0,100,5,60,'%']]]]],
+ ['World',[
+  ['amb','Ambience','Меняет небо и время суток только у тебя.',[['Время','o',['Утро','День','Вечер','Ночь'],3],['Небо','o',['Не менять','Тип 1','Тип 2'],0]]],
+  ['bright','Fullbright','Максимальная яркость в пещерах и ночью.',[]],
+  ['bover','Block Overlay','Подсвечивает блок, на который ты смотришь.',[['Заливка','b',1]]]]],
+ ['Interface',[
+  ['wm','Watermark','Логотип клиента, FPS и пинг в углу экрана.',[],1],
+  ['alist','Arraylist','Список включённых функций с плавной анимацией.',[['Сортировка','o',['По длине','По алфавиту'],0]],1],
+  ['thud','Target HUD','Панель с ником, здоровьем и бронёй текущей цели.',[['Стиль','o',['Компактный','Подробный'],1]],1],
+  ['hitp','Hit Particles','Частицы при ударе по цели.',[['Количество','s',1,20,1,8,'']]],
+  ['cross','Crosshair','Свой прицел: размер, зазор и цвет.',[['Размер','s',2,12,1,5,'px']]]]]]},
+{id:'player',n:'Player',ic:'user',g:[
+ ['Inventory',[
+  ['aarmor','Auto Armor','Сам надевает лучшую броню из инвентаря.',[]],
+  ['invm','Inventory Manager','Сортирует инвентарь и выбрасывает мусор.',[['Задержка','s',0,200,10,60,'мс']]],
+  ['steal','Chest Stealer','Быстро забирает предметы из сундуков.',[['Задержка','s',0,200,10,80,'мс']]],
+  ['atool','Auto Tool','Берёт подходящий инструмент для блока.',[],1]]],
+ ['Utility',[
+  ['aeat','Auto Eat','Ест, когда голод падает ниже порога.',[['Порог','s',1,20,1,14,'']]],
+  ['fplace','Fast Place','Убирает задержку при установке блоков.',[]],
+  ['aresp','Auto Respawn','Возрождает сразу после смерти.',[],1],
+  ['nopush','No Push','Тебя не толкают игроки и вода.',[]]]]]},
+{id:'misc',n:'Misc',ic:'branch',g:[
+ ['Social',[
+  ['nprot','Name Protect','Скрывает твой ник на экране — удобно для стримов.',[['Замена','o',['Ты','MentozCrack','Скрыто'],1]]],
+  ['mcf','Middle Click Friend','Добавляет игрока в друзья по нажатию колёсика.',[],1],
+  ['rpc','Discord RPC','Показывает в Discord, что ты играешь с MentozCrack.',[],1]]],
+ ['Client',[
+  ['gui','Click GUI','Это меню: горячая клавиша и масштаб.',[['Клавиша','o',['Right Shift','Insert','Delete'],0],['Масштаб','s',.75,1.5,.05,1,'×']],1],
+  ['notif','Notifications','Уведомления о включении функций и событиях.',[['Позиция','o',['Снизу справа','Сверху справа'],0]],1],
+  ['iscroll','Item Scroller','Перекладывает стаки быстрым скроллом.',[]]]]]}];
+const CC={legit:['Легит','c-legit'],semi:['Полу-легит','c-semi'],rage:['Агрессивный','c-rage'],visual:['Визуалы','c-visual'],move:['Мувмент','c-move'],util:['Утилиты','c-util']};
+const BAN={b1:'linear-gradient(120deg,#0a1a40,#2f6bff,#39d0ff,#0d2a6b)',b2:'linear-gradient(120deg,#062a24,#1fb58f,#7df0cf,#083a30)',b3:'linear-gradient(120deg,#160c33,#6a3cf0,#b18cff,#1d1147)',b4:'linear-gradient(120deg,#2a0610,#ff4d6d,#ff9a6b,#3a0a16)',b5:'linear-gradient(120deg,#2a1a04,#ffab4a,#ffe08a,#3a2406)',b6:'linear-gradient(120deg,#05070d,#1b2440,#3d7bff,#0a0f1c)'};
+const AVC={blue:['#9cc4ff','#3d7bff'],cyan:['#b5f0ff','#22b8e0'],violet:['#d2c2ff','#8b5cff'],pink:['#ffc2e6','#ff5ccf'],mint:['#b4f2c9','#22b88a'],sun:['#ffe3ad','#ffab4a']};
+const ACCS={blue:['#3d7bff','#39d0ff'],violet:['#8b5cff','#c08bff'],pink:['#ff4fa8','#ff9bd2'],mint:['#14b886','#5ef0c0'],sun:['#ff8a3d','#ffc857']};
+const BU={
+ mc_team:{role:'dev',joined:'01.02.2025',bio:'Команда MentozCrack. Официальные пресеты, обновления и новости клиента.',banner:'b1',avc:'blue'},
+ vortexx:{role:'creator',joined:'14.04.2025',bio:'Собираю аккуратные легит-конфиги: тихо, плавно и без лишнего.',banner:'b3',avc:'violet'},
+ kira_cfg:{role:'creator',joined:'02.06.2025',bio:'Агрессивные сборки для дуэлей и арен.',banner:'b4',avc:'pink'},
+ lowkey:{role:'creator',joined:'19.07.2025',bio:'Визуалы, интерфейс и мувмент. Люблю чистый экран.',banner:'b2',avc:'mint'},
+ nightowl:{role:'prem',joined:'08.09.2025',bio:'Играю по ночам, делаю конфиги под 1v1.',banner:'b5',avc:'sun'},
+ dr3am:{role:'mod',joined:'23.03.2025',bio:'Модерирую маркет. Пиши, если конфиг не работает как описано.',banner:'b6',avc:'cyan'}};
+const CF=[
+ {id:'silent',n:'Silent Legit',a:'vortexx',cat:'legit',price:0,rt:4.8,vt:312,dl:18420,v:'2.3',up:'27.11.2026',c:['#1a3a8f','#39d0ff'],d:'Плавный Aim Assist, Trigger Bot с задержкой и аккуратные визуалы. Ощущается как свой скилл, только стабильнее.',m:['aim','trig','sreset','abot','nofd','sprint','esp','tags','thud','wm','alist']},
+ {id:'nightvis',n:'Night Vision Pack',a:'mc_team',cat:'visual',price:0,rt:4.9,vt:540,dl:26900,v:'1.8',up:'25.11.2026',c:['#0b1440','#8b5cff'],d:'Официальный набор визуалов: ESP, Chams, Fullbright и ночное небо через Ambience.',m:['esp','tags','chams','tracers','amb','bright','hitp','cross','thud']},
+ {id:'duel',n:'Duel Master',a:'kira_cfg',cat:'semi',price:149,rt:4.7,vt:188,dl:6120,v:'3.1',up:'26.11.2026',c:['#3a0a16','#ff4d6d'],d:'Сборка для дуэлей: Attack Aura на средней дистанции, Sprint Reset и Backtrack.',m:['aura','sreset','btrack','aswap','novel','abot','nofd','sprint','thud','esp']},
+ {id:'cleanhud',n:'Clean HUD',a:'lowkey',cat:'visual',price:49,rt:4.6,vt:97,dl:3480,v:'1.2',up:'22.11.2026',c:['#062a24','#5ef0c0'],d:'Минималистичный интерфейс: на экране только нужное.',m:['wm','alist','thud','cross','notif']},
+ {id:'skyrun',n:'Sky Runner',a:'lowkey',cat:'move',price:99,rt:4.5,vt:76,dl:2210,v:'1.4',up:'20.11.2026',c:['#2a1a04','#ffc857'],d:'Мувмент без лишних движений: элитры, лестницы и паркур.',m:['sprint','noslow','safew','elytra','ladder','parkour']},
+ {id:'builder',n:'Builder Pro',a:'mc_team',cat:'util',price:0,rt:4.7,vt:203,dl:9840,v:'1.6',up:'24.11.2026',c:['#0a1a40','#8fb3ff'],d:'Для строительства и фарма: Air Place, Fast Place и менеджер инвентаря.',m:['airp','fplace','atool','invm','steal','aeat']},
+ {id:'storm',n:'Crystal Storm',a:'kira_cfg',cat:'rage',price:249,rt:4.4,vt:121,dl:3050,v:'2.0',up:'23.11.2026',c:['#2a0610','#ff9a6b'],d:'Максимум урона: Auto Explosion, Web Trap и Attack Aura на полную дистанцию.',m:['aura','autoex','web','aswap','novel','abot','irel','esp']},
+ {id:'softaim',n:'Soft Aim',a:'vortexx',cat:'legit',price:79,rt:4.6,vt:144,dl:4380,v:'1.9',up:'21.11.2026',c:['#160c33','#b18cff'],d:'Только Aim Assist на низкой скорости и Sprint Reset — помощь, а не автопилот.',m:['aim','sreset','abot','nofd','sprint']},
+ {id:'stream',n:'Streamer Safe',a:'dr3am',cat:'visual',price:0,rt:4.8,vt:260,dl:7790,v:'1.1',up:'19.11.2026',c:['#05070d','#3d7bff'],d:'Для стримов: Name Protect, Discord RPC и аккуратный HUD.',m:['nprot','rpc','notif','wm','thud']},
+ {id:'arena',n:'Arena 1v1',a:'nightowl',cat:'semi',price:129,rt:4.5,vt:88,dl:1940,v:'1.3',up:'18.11.2026',c:['#1d1147','#39d0ff'],d:'Под короткие бои один на один: Trigger Bot, Backtrack и Target HUD.',m:['trig','btrack','sreset','novel','abot','thud','tags']},
+ {id:'farm',n:'Farm & Loot',a:'lowkey',cat:'util',price:59,rt:4.6,vt:64,dl:1520,v:'1.0',up:'16.11.2026',c:['#083a30','#ffc857'],d:'Фарм без рутины: Auto Eat, Chest Stealer, Auto Armor и Auto Respawn.',m:['aeat','aarmor','steal','invm','atool','aresp']},
+ {id:'fullrage',n:'Full Rage',a:'kira_cfg',cat:'rage',price:299,rt:4.3,vt:97,dl:2480,v:'2.2',up:'15.11.2026',c:['#3a0a16','#8b5cff'],d:'Все боевые функции на максимум. Для опытных игроков.',m:['aura','autoex','web','btrack','aswap','novel','trig','abot','irel','chams','tracers']}];
+const RVS={silent:[['nightowl',5,'Лучший бесплатный конфиг, поставил всем друзьям.','26.11.2026 21:10'],['dr3am',4,'Аккуратно, но Trigger Bot я бы сделал медленнее.','24.11.2026 13:40']],nightvis:[['lowkey',5,'Ночное небо — красота.','25.11.2026 19:02']],duel:[['vortexx',5,'Backtrack настроен идеально.','26.11.2026 22:30']],storm:[['nightowl',4,'Мощно, но шумно.','23.11.2026 18:15']]};
+const COVERS=[['#1a3a8f','#39d0ff'],['#160c33','#b18cff'],['#3a0a16','#ff4d6d'],['#062a24','#5ef0c0'],['#2a1a04','#ffc857'],['#05070d','#3d7bff']];
+const FN=MENU.reduce((s,c)=>s+c.g.reduce((x,g)=>x+g[1].length,0),0);
+const PLANS=[{id:'m1',n:'30 дней',price:299,days:30,f:[`Все ${FN} функций клиента`,'Маркет конфигов','Обновления в день выхода']},{id:'m3',n:'90 дней',price:699,days:90,best:1,badge:'−22%',f:['Всё из тарифа «30 дней»','Приоритетная поддержка','Скидка 10% в маркете']},{id:'life',n:'Навсегда',price:1490,days:0,f:['Всё из тарифа «90 дней»','Ранний доступ к бета-версиям','Значок Premium в профиле']}];
+const PROMO={START:10,MENTOZ:15};
+const MOD_IDS=[];MENU.forEach(c=>c.g.forEach(g=>g[1].forEach(m=>MOD_IDS.push(m[0]))));
+const START_BONUS=500,AUTHOR_SHARE=.8,MAX_PRICE=9999,TOPUP=500;
+const pad=n=>String(n).padStart(2,'0');
+const dstr=ms=>{const d=new Date(ms);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const today=()=>dstr(Date.now());
+const nowStr=()=>{const d=new Date();return `${dstr(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const err=m=>{const e=new Error(m);e.user=1;throw e};
+const str=(v,max)=>String(v==null?'':v).trim().slice(0,max);
+const seed=()=>({v:1,users:{},configs:CF.map(c=>({...clone(c),log:[[c.v,c.up,'Текущая версия']]})),rv:clone(RVS),reports:[]});
+const subOf=u=>u&&u.sub&&(!u.sub.until||u.sub.until>Date.now())?u.sub:null;
+const roleOf=(n,u,ctx)=>{if(!n)return 'user';if(BU[n])return BU[n].role;if((ctx.admins||[]).includes(n.toLowerCase()))return 'dev';if(u&&u.role)return u.role;const s=subOf(u);return s&&s.plan==='life'?'prem':'user'};
+const discount=u=>{const s=subOf(u);return s&&(s.plan==='m3'||s.plan==='life')?10:0};
+const priceFor=(c,u)=>c.price?Math.round(c.price*(100-discount(u))/100):0;
+const addTx=(u,amt,text)=>{(u.tx=u.tx||[]).unshift([Date.now(),amt,text]);if(u.tx.length>100)u.tx.length=100};
+const findUser=(db,n)=>Object.keys(db.users).find(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());
+const isDemoName=n=>Object.keys(BU).some(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());
+const cfgOf=(db,id)=>db.configs.find(c=>c.id===id)||err('Конфиг не найден.');
+const bump=v=>{const[a,b=0]=String(v).split('.').map(Number);return (a||1)+'.'+((b||0)+1)};
+const cleanCfg=b=>{const n=str(b.n,40),d=str(b.d,1000),price=Math.round(+b.price||0),m=[...new Set((Array.isArray(b.m)?b.m:[]).filter(x=>MOD_IDS.includes(x)))];
+ if(n.length<3)err('Название — минимум 3 символа.');if(d.length<10)err('Описание — минимум 10 символов.');if(!CC[b.cat])err('Выбери категорию.');
+ if(!(price>=0&&price<=MAX_PRICE))err(`Цена — от 0 до ${MAX_PRICE} MC.`);if(!m.length)err('Отметь хотя бы одну функцию.');
+ return {n,d,cat:b.cat,price,m,c:COVERS[+b.cover]||COVERS[0]}};
+const okImg=(v,max,png)=>v===''||(typeof v==='string'&&v.length<=max&&(png?/^data:image\/png;base64,[A-Za-z0-9+/=]+$/:/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/).test(v));
+const PUB=['joined','bio','banner','avc','avatar','tg','ds'],PRIV=['bal','lib','fav','buys','sales','earned','sub','accent','skin','tx'];
+function view(db,me,ctx){const users={};Object.entries(db.users).forEach(([n,u])=>{const o={role:roleOf(n,u,ctx)};PUB.forEach(k=>o[k]=u[k]);if(n===me)PRIV.forEach(k=>o[k]=clone(u[k]??null));users[n]=o});
+ return {me:me&&db.users[me]?me:null,users,configs:db.configs,rv:db.rv,staff:['dev','mod'].includes(roleOf(me,db.users[me],ctx)),topup:!!ctx.freeTopup}}
+function ops(db,ctx){const U=n=>n&&db.users[n]?db.users[n]:err('Нужно войти в аккаунт.'),pw=async(u,p)=>await ctx.hash(String(p||''),u.salt)===u.hash;
+ const staff=me=>['dev','mod'].includes(roleOf(me,db.users[me],ctx)),admin=me=>roleOf(me,db.users[me],ctx)==='dev';
+ return {
+ async register(me,b){const n=str(b.name,16),p=String(b.pw||'');if(!/^[A-Za-z0-9_]{3,16}$/.test(n))err('Никнейм: 3–16 символов — латиница, цифры и _.');
+  if(findUser(db,n)||isDemoName(n))err('Этот никнейм уже занят.');if(p.length<6||p.length>64)err('Пароль — от 6 до 64 символов.');
+  const salt=ctx.salt();db.users[n]={salt,hash:await ctx.hash(p,salt),joined:today(),bal:0,lib:[],fav:[],buys:0,sales:0,earned:0,bio:'',banner:'b1',avc:'blue',accent:'blue',avatar:'',skin:'',tg:'',ds:'',tx:[]};
+  if(START_BONUS){db.users[n].bal=START_BONUS;addTx(db.users[n],START_BONUS,'Бонус за регистрацию')}return {me:n,msg:`Аккаунт создан${START_BONUS?`. Начислено ${START_BONUS} MentosCoins`:''}`}},
+ async login(me,b){const n=findUser(db,b.name);if(!n)err(isDemoName(b.name)?'Это демо-профиль сайта. Зарегистрируй свой — это пара секунд.':'Такого аккаунта нет. Проверь ник или зарегистрируйся.');
+  if(!await pw(db.users[n],b.pw))err('Неверный пароль.');return {me:n,msg:'С возвращением, '+n+'!'}},
+ async logout(){return {me:null,msg:'Ты вышел из аккаунта'}},
+ async passwd(me,b){const u=U(me);if(!await pw(u,b.old))err('Текущий пароль неверный.');const p=String(b.pw||'');if(p.length<6||p.length>64)err('Новый пароль — от 6 до 64 символов.');
+  u.salt=ctx.salt();u.hash=await ctx.hash(p,u.salt);return {msg:'Пароль изменён'}},
+ async delacc(me,b){const u=U(me);if(!await pw(u,b.pw))err('Неверный пароль.');delete db.users[me];db.configs=db.configs.filter(c=>c.a!==me);
+  Object.keys(db.rv).forEach(k=>db.rv[k]=db.rv[k].filter(r=>r[0]!==me));return {me:null,msg:'Аккаунт удалён'}},
+ async buycfg(me,b){const u=U(me),c=cfgOf(db,b.id);if(c.a===me)err('Это твой конфиг.');if((u.lib||[]).includes(c.id))err('Конфиг уже в библиотеке.');
+  const p=priceFor(c,u);if(p&&u.bal<p)err(`Не хватает ${p-u.bal} MC. Пополни баланс в кабинете.`);u.lib=[...(u.lib||[]),c.id];c.dl=(c.dl||0)+1;
+  if(p){u.bal-=p;u.buys=(u.buys||0)+1;addTx(u,-p,'Покупка конфига «'+c.n+'»');const au=db.users[c.a];if(au){const g=Math.round(p*AUTHOR_SHARE);au.bal+=g;au.earned=(au.earned||0)+g;au.sales=(au.sales||0)+1;addTx(au,g,'Продажа «'+c.n+'» → '+me)}}
+  return {msg:p?`Куплено: ${c.n}. Списано ${p} MC`:`${c.n} добавлен в библиотеку`}},
+ async promo(me,b){const c=str(b.code,16).toUpperCase();if(!PROMO[c])err('Такого промокода нет');return {pct:PROMO[c]}},
+ async buyplan(me,b){const u=U(me),p=PLANS.find(x=>x.id===b.id)||err('Нет такого тарифа.'),code=str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=subOf(u);
+  if(s&&!s.until)err('У тебя уже подписка навсегда.');if(u.bal<cost)err(`Не хватает ${cost-u.bal} MC. Пополни баланс в кабинете.`);
+  const base=s&&s.until?s.until:Date.now();u.bal-=cost;u.buys=(u.buys||0)+1;u.sub=p.days?{plan:p.id,until:base+p.days*864e5}:{plan:'life',until:0};
+  addTx(u,-cost,'Тариф «'+p.n+'»'+(pct?` (промокод −${pct}%)`:''));return {msg:`Подписка «${p.n}» активна`}},
+ async publish(me,b){U(me);if(db.configs.filter(c=>c.a===me).length>=30)err('Максимум 30 конфигов на автора.');const v=cleanCfg(b),id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  db.configs.push({id,...v,a:me,rt:0,vt:0,dl:0,v:'1.0',up:today(),log:[['1.0',today(),'Публикация']],local:1});return {id,msg:'Конфиг опубликован в маркете'}},
+ async editcfg(me,b){U(me);const c=cfgOf(db,b.id);if(c.a!==me)err('Менять можно только свои конфиги.');Object.assign(c,cleanCfg(b));c.v=bump(c.v);c.up=today();
+  (c.log=c.log||[]).unshift([c.v,c.up,str(b.note,140)||'Обновление']);if(c.log.length>30)c.log.length=30;return {id:c.id,msg:`Конфиг обновлён до v${c.v}`}},
+ async delcfg(me,b){U(me);const c=cfgOf(db,b.id);if(c.a!==me&&!staff(me))err('Удалять можно только свои конфиги.');db.configs=db.configs.filter(x=>x.id!==c.id);delete db.rv[c.id];
+  Object.values(db.users).forEach(u=>{u.lib=(u.lib||[]).filter(x=>x!==c.id);u.fav=(u.fav||[]).filter(x=>x!==c.id)});return {msg:'Конфиг удалён'}},
+ async review(me,b){const u=U(me),c=cfgOf(db,b.id),t=str(b.text,400),st=Math.round(+b.stars);if(c.a===me)err('Нельзя оценивать свой конфиг.');if(!(u.lib||[]).includes(c.id))err('Отзыв можно оставить после получения конфига.');
+  if((db.rv[c.id]||[]).some(r=>r[0]===me))err('Ты уже оставил отзыв.');if(!(st>=1&&st<=5))err('Поставь оценку от 1 до 5.');if(t.length<3)err('Напиши пару слов.');
+  (db.rv[c.id]=db.rv[c.id]||[]).push([me,st,t,nowStr()]);return {msg:'Спасибо за отзыв!'}},
+ async delreview(me,b){U(me);const l=db.rv[b.id]||[],r=l[+b.i];if(!r)err('Отзыв не найден.');if(r[0]!==me&&!staff(me))err('Нельзя удалить чужой отзыв.');l.splice(+b.i,1);return {msg:'Отзыв удалён'}},
+ async fav(me,b){const u=U(me),c=cfgOf(db,b.id),f=u.fav=u.fav||[],i=f.indexOf(c.id);i>-1?f.splice(i,1):f.push(c.id);return {msg:i>-1?'Убрано из избранного':'Добавлено в избранное'}},
+ async profile(me,b){const u=U(me),tg=str(b.tg,32).replace(/^@/,''),ds=str(b.ds,32);if(tg&&!/^[A-Za-z0-9_]{4,32}$/.test(tg))err('Telegram: 4–32 символа — латиница, цифры и _.');
+  if(!okImg(b.avatar,300000))err('Аватар не подходит: нужна картинка до ~200 КБ.');if(!okImg(b.skin,60000,1))err('Скин должен быть PNG 64×64 или 64×32.');
+  Object.assign(u,{avc:AVC[b.avc]?b.avc:'blue',banner:BAN[b.banner]?b.banner:'b1',accent:ACCS[b.accent]?b.accent:'blue',avatar:b.avatar||'',skin:b.skin||'',bio:str(b.bio,200),tg,ds});return {msg:'Настройки сохранены'}},
+ async topup(me){const u=U(me);if(!ctx.freeTopup)err('Пополнение MentosCoins — через поддержку: напиши нам, и администратор начислит монеты.');u.bal+=TOPUP;addTx(u,TOPUP,'Пополнение баланса (демо)');return {msg:`Баланс пополнен на ${TOPUP} MentosCoins`}},
+ async report(me,b){U(me);const c=cfgOf(db,b.id),r=str(b.reason,300);if(r.length<5)err('Опиши проблему чуть подробнее.');db.reports=db.reports||[];if(db.reports.filter(x=>x.by===me&&!x.done).length>=10)err('Слишком много открытых жалоб.');
+  db.reports.push({id:c.id,n:c.n,by:me,reason:r,at:nowStr()});return {msg:'Жалоба отправлена модераторам'}},
+ async reports(me){if(!staff(me))err('Только для модераторов.');return {reports:(db.reports||[]).map((r,i)=>({...r,i})).filter(r=>!r.done)}},
+ async closereport(me,b){if(!staff(me))err('Только для модераторов.');const r=(db.reports||[])[+b.i];if(r)r.done=me;return {msg:'Жалоба закрыта'}},
+ async grant(me,b){if(!admin(me))err('Только для администраторов.');const n=findUser(db,b.name)||err('Пользователь не найден.'),a=Math.round(+b.amount);if(!a||Math.abs(a)>1e6)err('Сумма от −1 000 000 до 1 000 000.');
+  const u=db.users[n];if(u.bal+a<0)err('Баланс не может уйти в минус.');u.bal+=a;addTx(u,a,str(b.note,80)||(a>0?'Начисление от администрации':'Списание администрацией'));return {msg:`${n}: ${a>0?'+':''}${a} MC`}},
+ async setrole(me,b){if(!admin(me))err('Только для администраторов.');const n=findUser(db,b.name)||err('Пользователь не найден.');if(!['user','creator','mod','prem'].includes(b.role))err('Неизвестная роль.');
+  db.users[n].role=b.role==='user'?'':b.role;return {msg:`${n}: роль обновлена`}}}}
+return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,START_BONUS,AUTHOR_SHARE,TOPUP,seed,view,ops,subOf,priceFor,discount};
+})();
+</script>
+<script>
+{
+/* Ссылки сайта: впиши свои */
+const SITE={support:'',launcher:''}; // support: 'https://t.me/твой_бот', launcher: '/MentozCrack-Launcher.exe'
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const pl=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2]};
+const W={fn:['функция','функции','функций'],cfg:['конфиг','конфига','конфигов'],dl:['загрузка','загрузки','загрузок'],vote:['оценка','оценки','оценок'],day:['день','дня','дней'],rv:['отзыв','отзыва','отзывов']};
+const plw=(n,k)=>fmt(n)+' '+pl(n,W[k]);
+const money=n=>n?fmt(n)+' MC':'Бесплатно';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ic=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={
+ sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/>',
+ move:'<path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ branch:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ pad:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13h.01"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+ sort:'<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',
+ dl:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+ heart:'<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/>',
+ bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+ chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.7"/><path d="M12 17.2h.01"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/>',
+ crown:'<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+ gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 7 7c.5 1.5 5 1 5 1zM12 8c2-4 6-4 5-1-.5 1.5-5 1-5 1z"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ upload:'<path d="M12 20V9"/><path d="m7 14 5-5 5 5"/><path d="M5 4h14"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+ cube:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+ home:'<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'};
+
+/* ---------- client menu (из скрина меню) ---------- */
+const {MENU,CC,BAN,AVC,ACCS,BU,COVERS,PLANS,PROMO}=MC_CORE;
+const MODS={};MENU.forEach(c=>c.g.forEach(g=>g[1].forEach(m=>{MODS[m[0]]={id:m[0],n:m[1],d:m[2],s:m[3],on:!!m[4],cat:c,grp:g[0]}})));
+const FN=Object.keys(MODS).length;
+const MANAGER=[['presets','Presets','gear'],['autobuy','Auto Buy','bag'],['accounts','Accounts','pad']];
+
+/* ---------- маркет, люди, тарифы (примеры) ---------- */
+const ROLE={dev:['Разработчик','r-dev'],mod:['Модератор','r-mod'],creator:['Автор конфигов','r-creator'],prem:['Premium','r-prem'],user:['Пользователь','r-user']};
+const FAQ=[
+ ['Как установить клиент?','Скачай лаунчер, войди в аккаунт MentozCrack и нажми «Играть». Лаунчер сам скачает нужную версию и обновит клиент.'],
+ ['Какие системные требования?','Windows 10 или 11 x64, Java 17 и новее, от 4 ГБ оперативной памяти, видеокарта с поддержкой OpenGL 3.3.'],
+ ['Как поставить конфиг из маркета?','Получи или купи конфиг, затем открой в меню раздел Presets и выбери его в блоке «Из маркета». На сайте то же самое работает во вкладке «Функции».'],
+ ['Чем отличаются тарифы?','Функции везде одинаковые. Тарифы отличаются сроком, приоритетом поддержки, скидкой в маркете и ранним доступом к бета-версиям.'],
+ ['Можно продавать свои конфиги?','Да: опубликуй конфиг в маркете и укажи цену. Модераторы проверяют, что конфиг работает и описан честно.'],
+ ['Что такое MentosCoins?','Внутренняя валюта сайта (MC). Ими оплачиваются тарифы и конфиги в маркете, а авторы конфигов получают 80% с каждой продажи. Пополнить баланс можно через поддержку.'],
+ ['Что такое демо-режим?','Если сайт открыт без сервера, аккаунты, MentosCoins и маркет хранятся только в твоём браузере. С запущенным server.js всё общее для всех пользователей.']];
+const AUTOBUY=[['Незеритовый слиток',2500],['Тотем бессмертия',1800],['Зачарованное золотое яблоко',3200],['Эндер-жемчуг',120],['Алмаз',90]];
+
+/* ---------- данные: сервер (server.js), а без него — демо в этом браузере ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('mc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mc-'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const S={acc:{},me:null,rv:{},cfgs:[],staff:false,mods:LS.get('mods',{}),sets:LS.get('sets',{}),pre:LS.get('pre',[]),esp:LS.get('esp',{box:1,b3d:0,skel:1,out:1,chams:0,name:1,hp:1,tr:0}),ab:LS.get('ab',{}),alts:LS.get('alts',['MentozCrack_Main','mc_alt01'])};
+const API={on:false};let DB=null;
+const LOCAL_KEYS=['mods','sets','pre','esp','ab','alts'];
+const save=(...ks)=>{let ok=true;ks.filter(k=>LOCAL_KEYS.includes(k)).forEach(k=>{ok=LS.set(k,S[k])&&ok});if(!ok)toast('Не удалось сохранить: хранилище браузера недоступно','info');return ok};
+const randSalt=()=>{try{return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return Math.random().toString(36).slice(2,14)}};
+const hashPw=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return 'f'+(h>>>0).toString(16)}};
+const CTX={hash:(p,s)=>hashPw(s+':'+p),salt:randSalt,admins:[],freeTopup:true};
+const applyView=v=>{if(!v)return;S.me=v.me;S.acc=v.users||{};S.cfgs=v.configs||[];S.rv=v.rv||{};S.staff=!!v.staff;S.topup=!!v.topup;if(!API.on)LS.set('me',S.me)};
+const call=async(op,body={})=>{
+ if(API.on){let r,j={};try{r=await fetch('api/'+op,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)})}catch(e){throw new Error('Нет связи с сервером. Попробуй ещё раз.')}
+  try{j=await r.json()}catch(e){}if(j.view)applyView(j.view);if(!r.ok||j.error)throw new Error(j.error||'Ошибка сервера ('+r.status+')');return j}
+ const bak=JSON.stringify(DB);let res;try{res=await MC_CORE.ops(DB,CTX)[op](S.me,body)}catch(e){DB=JSON.parse(bak);throw e}
+ if(!LS.set('db',DB)){DB=JSON.parse(bak);throw new Error('Не удалось сохранить: хранилище браузера недоступно')}applyView(MC_CORE.view(DB,'me' in res?res.me:S.me,CTX));return res};
+let busy=0;
+const run=async(op,body,o={})=>{if(busy)return null;busy=1;try{const r=await call(op,body);if(r.msg&&!o.quiet)toast(r.msg,o.icon);if(o.ok)o.ok(r);return r}catch(e){if(o.er)o.er.textContent=e.message;else toast(e.message,'info');return null}finally{busy=0}};
+const initData=async()=>{try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),2500),r=await fetch('api/state',{credentials:'same-origin',signal:ac.signal,cache:'no-store'});clearTimeout(t);
+  const j=await r.json();if(j&&j.app==='mentozcrack'&&j.view){API.on=true;applyView(j.view);return}}catch(e){}
+ DB=LS.get('db',null);if(!DB||!DB.users||!Array.isArray(DB.configs))DB=MC_CORE.seed();else MC_CORE.seed().configs.forEach(c=>{if(!DB.configs.some(x=>x.id===c.id))DB.configs.push(c)});
+ let me=LS.get('me',null);if(!DB.users[me])me=null;applyView(MC_CORE.view(DB,me,CTX))};
+const DEMO=()=>!API.on;
+const ME=()=>S.me?S.acc[S.me]:null;
+const modOn=id=>id in S.mods?!!S.mods[id]:MODS[id].on;
+const setVal=(id,i)=>{const v=(S.sets[id]||{})[i];return v===undefined?MODS[id].s[i][MODS[id].s[i][1]==='s'?5:3]:v};
+
+/* ---------- helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const nowStr=()=>{const d=new Date();return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dstr=ms=>{const d=new Date(ms);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const tsOf=s=>{const[d,m,y,h=0,mi=0]=String(s).split(/[.\s:]+/).map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+const allC=()=>S.cfgs;
+const cBy=id=>allC().find(c=>c.id===id);
+const isUser=n=>!!(BU[n]||S.acc[n]);
+const uOf=n=>{if(BU[n])return {name:n,...BU[n],local:0};const a=S.acc[n];if(a)return {name:n,role:ROLE[a.role]?a.role:'user',joined:a.joined,bio:a.bio||'',banner:a.banner||'b1',avc:a.avc||'blue',avatar:a.avatar||'',tg:a.tg||'',ds:a.ds||'',local:1};return {name:n,role:'user',joined:'',bio:'',banner:'b6',avc:'blue',local:0}};
+const subOf=n=>MC_CORE.subOf(S.acc[n]);
+const avH=(n,c='')=>{const u=uOf(n),g=AVC[u.avc]||AVC.blue;return `<span class="av ${c}" style="--a1:${g[0]};--a2:${g[1]}" aria-hidden="true">${u.avatar&&/^data:image\//.test(u.avatar)?`<img src="${esc(u.avatar)}" alt="">`:esc(n[0].toUpperCase())}</span>`};
+const uLink=(n,inner)=>isUser(n)?`<a href="#u-${encodeURIComponent(n)}" style="color:inherit">${inner}</a>`:inner;
+const roleB=n=>{const r=ROLE[uOf(n).role];return `<span class="role ${r[1]}">${r[0]}</span>`};
+const rvOf=id=>S.rv[id]||[];
+const ratingOf=c=>{const l=rvOf(c.id),sum=c.rt*c.vt+l.reduce((s,r)=>s+r[1],0),n=c.vt+l.length;return {r:n?sum/n:0,n}};
+const stars=r=>'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r));
+const owned=(id,n=S.me)=>!!n&&!!S.acc[n]&&(S.acc[n].lib||[]).includes(id);
+const faved=id=>!!S.me&&(S.acc[S.me].fav||[]).includes(id);
+const discount=()=>MC_CORE.discount(ME());
+const priceFor=c=>MC_CORE.priceFor(c,ME());
+const coin=`<svg class="i coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5v-7l3.5 4 3.5-4v7"/></svg>`;
+const mc=n=>`${fmt(n)} MC`;
+
+/* ---------- skin: своя оригинальная текстура 64x64 в стандартной раскладке ---------- */
+const skinCv=document.createElement('canvas');skinCv.width=skinCv.height=64;
+const makeSkin=()=>{const g=skinCv.getContext('2d');g.clearRect(0,0,64,64);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},N=(x,y,w,h,cs)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){g.fillStyle=cs[rnd()*cs.length|0];g.fillRect(x+i,y+j,1,1)}};
+ N(0,0,32,16,['#0f1830','#121d38','#0d152a']);N(8,0,8,8,['#16244a','#1a2b57','#132040']);
+ N(8,8,8,8,['#070a12','#090d18']);R(9,11,2,1,'#39d0ff');R(13,11,2,1,'#39d0ff');R(10,11,1,1,'#eafcff');R(14,11,1,1,'#eafcff');R(9,12,2,1,'#1f6fd0');R(13,12,2,1,'#1f6fd0');R(10,14,4,1,'#141d33');
+ R(40,8,8,1,'#1d2e5c');R(40,9,1,6,'#1d2e5c');R(47,9,1,6,'#1d2e5c');N(32,8,8,8,['#17264c','#14214a']);N(48,8,8,8,['#17264c','#14214a']);N(56,8,8,8,['#17264c','#14214a']);N(40,0,8,8,['#1b2d5a','#192a54']);R(43,0,2,8,'#2a8cff');R(59,8,2,8,'#2a8cff');
+ const jk=['#0b0f1a','#0d1220','#0a0e18'];N(16,16,24,16,jk);R(20,20,8,1,'#16213d');R(23,21,1,11,'#26355a');R(24,21,1,11,'#1b2744');
+ [[21,22],[22,23],[26,22],[25,23]].forEach(p=>R(p[0],p[1],1,1,'#39d0ff'));R(16,29,24,1,'#1a2440');R(23,29,2,1,'#39d0ff');R(35,22,2,6,'#1f3b7a');
+ const sl=['#0d1322','#0f1628','#0b111e'];N(40,16,16,16,sl);R(40,29,16,3,'#141b2c');R(41,20,1,9,'#2a8cff');R(44,28,4,1,'#39d0ff');
+ N(32,48,16,16,sl);R(32,61,16,3,'#141b2c');R(42,52,1,9,'#2a8cff');R(36,60,4,1,'#39d0ff');
+ const pt=['#0e1322','#10172a','#0c111e'];[[0,16],[16,48]].forEach(([x,y])=>{N(x,y,16,16,pt);R(x,y+9,16,2,'#1b2747');R(x,y+13,16,3,'#06080e');R(x,y+15,16,1,'#2a8cff');R(x+4,y+9,4,2,'#22325c')})};
+const fixLegacy=img=>{const g=skinCv.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(img,0,0);if(img.height!==32)return;
+ const cp=(sx,sy,w,h,dx,dy)=>{g.save();g.translate(dx+w,dy);g.scale(-1,1);g.drawImage(img,sx,sy,w,h,0,0,w,h);g.restore()};
+ [[0,16,16,48],[40,16,32,48]].forEach(([u,v,U,V])=>{cp(u+4,v,4,4,U+4,V);cp(u+8,v,4,4,U+8,V);cp(u+8,v+4,4,12,U,V+4);cp(u+4,v+4,4,12,U+4,V+4);cp(u,v+4,4,12,U+8,V+4);cp(u+12,v+4,4,12,U+12,V+4)})};
+let skinVer=0;
+const applySkin=src=>{if(!src){makeSkin();skinVer++;drawFace();return}const img=new Image();img.onload=()=>{if(img.width!==64||(img.height!==64&&img.height!==32)){makeSkin()}else fixLegacy(img);skinVer++;drawFace()};img.onerror=()=>{makeSkin();skinVer++;drawFace()};img.src=src};
+const drawFace=()=>{const c=$('#thc');if(!c)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,8,8);g.drawImage(skinCv,8,8,8,8,0,0,8,8);g.drawImage(skinCv,40,8,8,8,0,0,8,8)};
+
+/* ---------- mat4 (column-major) ---------- */
+const m4={id:()=>{const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
+ mul:(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o},
+ persp:(f,a,n,fa)=>{const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m},
+ look:(e,c,u)=>{let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],l=Math.hypot(...z);z=z.map(v=>v/l);let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1])},
+ tr:(x,y,z)=>{const m=m4.id();m[12]=x;m[13]=y;m[14]=z;return m},
+ rx:a=>{const c=Math.cos(a),s=Math.sin(a),m=m4.id();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m},
+ ry:a=>{const c=Math.cos(a),s=Math.sin(a),m=m4.id();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m},
+ rz:a=>{const c=Math.cos(a),s=Math.sin(a),m=m4.id();m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m},
+ ap:(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14],m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15]]};
+
+/* ---------- блочная модель: коробки с UV по раскладке скина ---------- */
+const boxGeo=(x0,y0,z0,w,h,d,u,v,k)=>{const X0=x0-k,X1=x0+w+k,Y0=y0-k,Y1=y0+h+k,Z0=z0-k,Z1=z0+d+k;
+ const F=[[[0,0,1],[X0,Y1,Z1],[X1,Y1,Z1],[X1,Y0,Z1],[X0,Y0,Z1],[u+d,v+d,u+d+w,v+d+h]],[[0,0,-1],[X1,Y1,Z0],[X0,Y1,Z0],[X0,Y0,Z0],[X1,Y0,Z0],[u+2*d+w,v+d,u+2*d+2*w,v+d+h]],
+  [[-1,0,0],[X0,Y1,Z0],[X0,Y1,Z1],[X0,Y0,Z1],[X0,Y0,Z0],[u,v+d,u+d,v+d+h]],[[1,0,0],[X1,Y1,Z1],[X1,Y1,Z0],[X1,Y0,Z0],[X1,Y0,Z1],[u+d+w,v+d,u+2*d+w,v+d+h]],
+  [[0,1,0],[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X0,Y1,Z1],[u+d,v,u+d+w,v+d]],[[0,-1,0],[X0,Y0,Z1],[X1,Y0,Z1],[X1,Y0,Z0],[X0,Y0,Z0],[u+d+w,v,u+d+2*w,v+d]]];
+ const P=[],Nn=[],T=[],Ix=[],e=.02;F.forEach((f,i)=>{const r=f[5],uv=[[r[0]+e,r[1]+e],[r[2]-e,r[1]+e],[r[2]-e,r[3]-e],[r[0]+e,r[3]-e]];for(let j=0;j<4;j++){P.push(...f[j+1]);Nn.push(...f[0]);T.push(uv[j][0]/64,uv[j][1]/64)}const o=i*4;Ix.push(o,o+3,o+2,o,o+2,o+1)});
+ return {P:new Float32Array(P),N:new Float32Array(Nn),T:new Float32Array(T),I:new Uint16Array(Ix),c:[x0+w/2,y0+h/2,z0+d/2],s:[w,h,d],faces:F}};
+const PARTS={head:{pv:[0,24,0],b:[-4,0,-4,8,8,8,0,0],o:[32,0,.5]},body:{pv:[0,12,0],b:[-4,0,-2,8,12,4,16,16],o:[16,32,.25]},
+ rarm:{pv:[-6,22,0],b:[-2,-10,-2,4,12,4,40,16],o:[40,32,.25]},larm:{pv:[6,22,0],b:[-2,-10,-2,4,12,4,32,48],o:[48,48,.25]},
+ rleg:{pv:[-2,12,0],b:[-2,-12,-2,4,12,4,0,16],o:[0,32,.25]},lleg:{pv:[2,12,0],b:[-2,-12,-2,4,12,4,16,48],o:[0,48,.25]}};
+Object.values(PARTS).forEach(p=>{const b=p.b;p.g=boxGeo(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],0);p.og=boxGeo(b[0],b[1],b[2],b[3],b[4],b[5],p.o[0],p.o[1],p.o[2])});
+
+/* ---------- сцена: WebGL + ESP-оверлей + частицы ---------- */
+const hero=$('#hero'),stage=$('#stage'),glc=$('#gl'),ovc=$('#ov'),pcv=$('#pcv');
+const st={t:0,mx:0,my:0,tmx:0,tmy:0,yaw:0,drag:0,dv:0,down:0,lx:0,moved:0,swing:-1,nextSwing:2.4,hp:20,dmg:[],hit:0,vis:1,acc:[61,123,255],acc2:[57,208,255]};
+let gl=null,prog=null,loc={},tex=null,texVer=-1,bufs=new Map();
+const initGL=()=>{gl=glc.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)throw new Error('no webgl');
+ const vs=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uM,uV,uPr;uniform vec3 uC,uS;varying vec2 vT;varying vec3 vN;varying vec3 vW;
+ void main(){vec3 p=uC+(aP-uC)*uS;vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=normalize((uM*vec4(aN,0.0)).xyz);vT=aT;gl_Position=uPr*uV*w;}`;
+ const fs=`precision mediump float;uniform sampler2D uTx;uniform vec3 uEye,uRim,uChC;uniform float uCh,uTime;uniform vec4 uSolid;varying vec2 vT;varying vec3 vN;varying vec3 vW;
+ void main(){if(uSolid.a>0.0){gl_FragColor=uSolid;return;}vec4 t=texture2D(uTx,vT);if(t.a<0.5)discard;vec3 N=normalize(vN),V=normalize(uEye-vW),L=normalize(vec3(.45,.8,.55));
+ float dif=max(dot(N,L),0.0),fr=pow(1.0-max(dot(N,V),0.0),1.6);vec3 c=t.rgb*(0.5+0.75*dif)+uRim*fr*0.95+uRim*0.08;float glow=step(0.55,max(t.b-t.r,0.0))*0.35;c+=t.rgb*glow;
+ vec3 ch=mix(uChC*0.28,uChC*1.15,fr)+uChC*0.12*sin(uTime*3.0+vW.y*0.35);c=mix(c,ch,uCh*0.85);gl_FragColor=vec4(c,1.0);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');
+ gl.useProgram(prog);['aP','aN','aT'].forEach(a=>loc[a]=gl.getAttribLocation(prog,a));['uM','uV','uPr','uC','uS','uTx','uEye','uRim','uChC','uCh','uTime','uSolid'].forEach(u=>loc[u]=gl.getUniformLocation(prog,u));
+ const mk=g=>{const b={};['P','N','T'].forEach(k=>{b[k]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);gl.bufferData(gl.ARRAY_BUFFER,g[k],gl.STATIC_DRAW)});b.I=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.I);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.I,gl.STATIC_DRAW);b.n=g.I.length;return b};
+ Object.values(PARTS).forEach(p=>{bufs.set(p.g,mk(p.g));bufs.set(p.og,mk(p.og))});
+ tex=gl.createTexture();gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)};
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const pose=()=>{const t=st.t,sw=st.swing;let ra=Math.sin(t*1.3)*.06,rb=0;
+ if(sw>=0){const p=sw;ra=p<.35?-2.2*ease(p/.35):p<.6?-2.2+2.6*ease((p-.35)/.25):.4*(1-ease((p-.6)/.4));rb=p<.6?-.25*Math.sin(p/.6*Math.PI):0}
+ const hy=Math.max(-.7,Math.min(.7,st.mx*1.3)),hp=Math.max(-.4,Math.min(.4,st.my*.9));
+ return {root:-.42+Math.sin(t*.25)*.32+st.drag,bob:Math.sin(t*2.2)*.18,head:[hy,hp,0],body:[rb*.6,0,0],rarm:[0,ra,.06],larm:[0,-Math.sin(t*1.3)*.06,-.06],rleg:[0,Math.sin(t*1.1)*.07,0],lleg:[0,-Math.sin(t*1.1)*.07,0]}};
+const mats=ps=>{const R=m4.mul(m4.tr(0,-16+ps.bob,0),m4.ry(ps.root)),M={root:R};Object.entries(PARTS).forEach(([k,p])=>{const a=ps[k];let m=m4.mul(R,m4.tr(...p.pv));if(k==='head'||k==='body')m=m4.mul(m4.mul(m,m4.ry(a[0])),m4.rx(a[1]));else m=m4.mul(m4.mul(m,m4.rx(a[1])),m4.rz(a[2]));M[k]=m});return M};
+let VP=null,camEye=[0,2,106],camT=[0,-5,0],SW=0,SH=0,DPR=1;
+const resize=()=>{const r=stage.getBoundingClientRect();SW=r.width;SH=r.height;DPR=Math.min(devicePixelRatio||1,2);[glc,ovc].forEach(c=>{c.width=Math.round(SW*DPR);c.height=Math.round(SH*DPR)});const pr=hero.getBoundingClientRect();pcv.width=Math.round(pr.width*DPR);pcv.height=Math.round(pr.height*DPR)};
+const proj=p=>{const c=m4.ap(VP,p);if(c[3]<=0)return null;return [(c[0]/c[3]*.5+.5)*SW,(1-(c[1]/c[3]*.5+.5))*SH,c[2]/c[3]]};
+const drawGL=(M,ps)=>{if(texVer!==skinVer){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,skinCv);['TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER'].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,gl[f],gl.NEAREST));['TEXTURE_WRAP_S','TEXTURE_WRAP_T'].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,gl[f],gl.CLAMP_TO_EDGE));texVer=skinVer}
+ gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const P=m4.persp(32*Math.PI/180,SW/SH,1,400),V=m4.look(camEye,camT,[0,1,0]);VP=m4.mul(P,V);
+ gl.uniformMatrix4fv(loc.uPr,false,P);gl.uniformMatrix4fv(loc.uV,false,V);gl.uniform3fv(loc.uEye,camEye);gl.uniform1i(loc.uTx,0);gl.uniform1f(loc.uTime,st.t);
+ const a=st.acc.map(v=>v/255),a2=st.acc2.map(v=>v/255);gl.uniform3fv(loc.uRim,a);gl.uniform3fv(loc.uChC,a2);gl.uniform1f(loc.uCh,S.esp.chams?1:0);
+ const dr=(g,m,s,solid)=>{const b=bufs.get(g);gl.uniformMatrix4fv(loc.uM,false,m);gl.uniform3fv(loc.uC,g.c);gl.uniform3fv(loc.uS,s);gl.uniform4fv(loc.uSolid,solid);
+  [['P','aP',3],['N','aN',3],['T','aT',2]].forEach(([k,at,n])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b[k]);gl.enableVertexAttribArray(loc[at]);gl.vertexAttribPointer(loc[at],n,gl.FLOAT,false,0,0)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.I);gl.drawElements(gl.TRIANGLES,b.n,gl.UNSIGNED_SHORT,0)};
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+ if(S.esp.out){gl.cullFace(gl.FRONT);const pu=.75+.25*Math.sin(st.t*3);Object.entries(PARTS).forEach(([k,p])=>{const s=p.g.s,th=.9;dr(p.g,M[k],[(s[0]+th)/s[0],(s[1]+th)/s[1],(s[2]+th)/s[2]],[a2[0],a2[1],a2[2],.9*pu])})}
+ gl.cullFace(gl.BACK);Object.entries(PARTS).forEach(([k,p])=>dr(p.g,M[k],[1,1,1],[0,0,0,0]));gl.disable(gl.CULL_FACE);Object.entries(PARTS).forEach(([k,p])=>dr(p.og,M[k],[1,1,1],[0,0,0,0]));gl.enable(gl.CULL_FACE)};
+/* запасной 2D-рендер, если WebGL недоступен */
+const draw2D=(ctx,M)=>{const P=m4.persp(32*Math.PI/180,SW/SH,1,400),V=m4.look(camEye,camT,[0,1,0]);VP=m4.mul(P,V);const L=[];
+ Object.entries(PARTS).forEach(([k,p])=>p.g.faces.forEach(f=>{const q=[1,2,3,4].map(i=>proj(m4.ap(M[k],f[i])));if(q.some(x=>!x))return;const cr=(q[1][0]-q[0][0])*(q[3][1]-q[0][1])-(q[1][1]-q[0][1])*(q[3][0]-q[0][0]);if(cr<0)return;L.push([q,q.reduce((s,x)=>s+x[2],0)/4,f[0]])}));
+ L.sort((a,b)=>b[1]-a[1]).forEach(([q,z,n])=>{const sh=.35+.4*Math.max(0,n[1]*.8+n[2]*.5+n[0]*.3);ctx.beginPath();q.forEach((x,i)=>i?ctx.lineTo(x[0],x[1]):ctx.moveTo(x[0],x[1]));ctx.closePath();ctx.fillStyle=`rgba(${20*sh+10|0},${36*sh+14|0},${80*sh+24|0},1)`;ctx.fill();ctx.strokeStyle='rgba(57,208,255,.35)';ctx.lineWidth=1;ctx.stroke()})};
+
+/* ---------- ESP-оверлей ---------- */
+const ESPB=[['box','Box'],['skel','Skeleton'],['out','Outline'],['chams','Chams'],['name','Nametag'],['hp','Health'],['tr','Tracer'],['b3d','3D Box']];
+const drawEspBar=()=>{$('#espbar').innerHTML=ESPB.map(([k,l])=>`<button type="button" data-act="esp" data-k="${k}" aria-pressed="${!!S.esp[k]}"><span class="sw"></span>${l}</button>`).join('')};
+const ovx=ovc.getContext('2d'),pcx=pcv.getContext('2d');
+const JT={head:[[0,4,0]],body:[[0,12,0],[0,0,0]],rarm:[[0,0,0],[0,-5,0],[0,-10,0]],larm:[[0,0,0],[0,-5,0],[0,-10,0]],rleg:[[0,0,0],[0,-6,0],[0,-12,0]],lleg:[[0,0,0],[0,-6,0],[0,-12,0]]};
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const espDist=()=>(3.1+Math.sin(st.t*.6)*.4).toFixed(1);
+const drawOv=(M,ps)=>{const g=ovx;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,SW,SH);
+ if(!gl)draw2D(g,M);
+ const ring=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,p=proj([Math.cos(a)*11,-16,Math.sin(a)*11]);if(p)ring.push(p)}
+ if(ring.length>40&&ring.every(p=>isFinite(p[0])&&isFinite(p[1]))){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ring.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=Math.max(4,(y1-y0)/2);
+  g.save();g.translate(cx,cy);g.scale(1,ry/rx);const rg=g.createRadialGradient(0,0,0,0,0,rx*1.2);rg.addColorStop(0,rgba(st.acc2,.34));rg.addColorStop(.55,rgba(st.acc,.12));rg.addColorStop(1,rgba(st.acc,0));g.fillStyle=rg;g.beginPath();g.arc(0,0,rx*1.2,0,7);g.fill();
+  g.shadowColor=rgba(st.acc2,1);g.shadowBlur=14;g.strokeStyle=rgba(st.acc2,.85);g.lineWidth=2;g.beginPath();g.arc(0,0,rx,0,7);g.stroke();g.setLineDash([8,12]);g.lineDashOffset=-st.t*18;g.strokeStyle=rgba(st.acc,.7);g.beginPath();g.arc(0,0,rx*.76,0,7);g.stroke();g.restore()}
+ let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;Object.entries(PARTS).forEach(([k,p])=>{const b=p.b;for(let i=0;i<8;i++){const q=proj(m4.ap(M[k],[b[0]+(i&1?b[3]:0),b[1]+(i&2?b[4]:0),b[2]+(i&4?b[5]:0)]));if(q){bx0=Math.min(bx0,q[0]);bx1=Math.max(bx1,q[0]);by0=Math.min(by0,q[1]);by1=Math.max(by1,q[1])}}});
+ bx0-=10;bx1+=10;by0-=10;by1+=6;const bw=bx1-bx0,bh=by1-by0,cx=(bx0+bx1)/2;st.box=[bx0,by0,bw,bh];
+ const hc=proj(m4.ap(M.head,[0,4,0]));if(hc)st.hd=hc;
+ g.lineCap='round';g.lineJoin='round';
+ if(S.esp.tr){g.save();g.strokeStyle=rgba(st.acc2,.8);g.lineWidth=1.6;g.shadowColor=rgba(st.acc2,1);g.shadowBlur=8;g.beginPath();g.moveTo(SW/2,SH);g.lineTo(cx,by1);g.stroke();g.restore()}
+ if(S.esp.b3d){const c=[];for(let i=0;i<8;i++)c.push(proj(m4.ap(M.root,[i&1?8.6:-8.6,i&2?32.6:-.3,i&4?4.6:-4.6])));g.save();g.strokeStyle=rgba(st.acc,.95);g.lineWidth=1.5;g.shadowColor=rgba(st.acc,1);g.shadowBlur=10;g.beginPath();
+  [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>{if(c[a]&&c[b]){g.moveTo(c[a][0],c[a][1]);g.lineTo(c[b][0],c[b][1])}});g.stroke();g.restore()}
+ if(S.esp.box){g.save();g.fillStyle=rgba(st.acc,.05);g.fillRect(bx0,by0,bw,bh);const L=Math.min(bw,bh)*.22;g.strokeStyle='#fff';g.lineWidth=2.2;g.shadowColor=rgba(st.acc2,1);g.shadowBlur=12;g.beginPath();
+  [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,sx,sy])=>{g.moveTo(x+sx*L,y);g.lineTo(x,y);g.lineTo(x,y+sy*L)});g.stroke();g.shadowBlur=0;g.strokeStyle=rgba(st.acc2,.3);g.lineWidth=1;g.strokeRect(bx0,by0,bw,bh);g.restore()}
+ if(S.esp.hp){const r=Math.max(0,st.hp)/20,x=bx0-10,col=r>.6?'#3ddc97':r>.3?'#ffb547':'#ff4d6d';g.save();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-1,by0-1,5,bh+2);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=10;g.fillRect(x,by0+bh*(1-r),3,bh*r);g.shadowBlur=0;g.font='600 11px "JetBrains Mono",monospace';g.textAlign='right';g.fillText(st.hp.toFixed(1),x-5,by0+bh*(1-r)+4);g.restore()}
+ if(S.esp.name){const nm=S.me||'MentozCrack_User',ds=espDist()+' м';g.save();g.font='700 13px Manrope,sans-serif';const tw=g.measureText(nm).width;g.font='500 11px "JetBrains Mono",monospace';const dw=g.measureText(ds).width,w=tw+dw+30,x=cx-w/2,y=by0-34;
+  g.fillStyle='rgba(5,8,16,.8)';g.strokeStyle=rgba(st.acc2,.6);g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,24,7);else g.rect(x,y,w,24);g.fill();g.stroke();g.textBaseline='middle';
+  g.fillStyle='#fff';g.font='700 13px Manrope,sans-serif';g.fillText(nm,x+10,y+12.5);g.fillStyle=rgba(st.acc2,1);g.font='500 11px "JetBrains Mono",monospace';g.fillText(ds,x+20+tw,y+12.5);g.restore()}
+ if(S.esp.skel){const J={};Object.entries(JT).forEach(([k,pts])=>J[k]=pts.map(p=>proj(m4.ap(M[k],p))));
+  const ln=[[J.head[0],J.body[0]],[J.body[0],J.body[1]],[J.body[0],J.rarm[0]],[J.rarm[0],J.rarm[1]],[J.rarm[1],J.rarm[2]],[J.body[0],J.larm[0]],[J.larm[0],J.larm[1]],[J.larm[1],J.larm[2]],[J.body[1],J.rleg[0]],[J.rleg[0],J.rleg[1]],[J.rleg[1],J.rleg[2]],[J.body[1],J.lleg[0]],[J.lleg[0],J.lleg[1]],[J.lleg[1],J.lleg[2]]];
+  g.save();g.strokeStyle='#fff';g.lineWidth=2.4;g.shadowColor=rgba(st.acc2,1);g.shadowBlur=12;g.beginPath();ln.forEach(l=>{if(l[0]&&l[1]){g.moveTo(l[0][0],l[0][1]);g.lineTo(l[1][0],l[1][1])}});g.stroke();
+  const top=proj(m4.ap(M.head,[0,8.4,0]));if(J.head[0]&&top){g.beginPath();g.arc(J.head[0][0],J.head[0][1],Math.hypot(J.head[0][0]-top[0],J.head[0][1]-top[1]),0,7);g.stroke()}
+  g.fillStyle=rgba(st.acc2,1);Object.values(J).flat().forEach(p=>{if(p){g.beginPath();g.arc(p[0],p[1],3.2,0,7);g.fill()}});g.restore()}
+ st.dmg=st.dmg.filter(d=>st.t-d.t0<1.2);st.dmg.forEach(d=>{const k=(st.t-d.t0)/1.2;g.save();g.globalAlpha=1-k;g.font='800 20px Unbounded,sans-serif';g.fillStyle=d.crit?'#ffc857':'#ff4d6d';g.shadowColor=g.fillStyle;g.shadowBlur=12;g.textAlign='center';g.fillText(d.txt,d.x+d.vx*k*50,d.y-k*70);g.restore()});
+ if(st.hit>0&&st.hd){g.save();g.globalAlpha=st.hit;g.strokeStyle='#fff';g.lineWidth=2.2;const[hx,hy]=st.hd;[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{g.beginPath();g.moveTo(hx+a*9,hy+b*9);g.lineTo(hx+a*18,hy+b*18);g.stroke()});g.restore()}};
+
+/* ---------- частицы фона ---------- */
+const PT=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),z:.3+Math.random()*.7,s:Math.random()<.25?2:1,sp:.02+Math.random()*.05,ph:Math.random()*6}));
+const BK=Array.from({length:7},()=>({x:Math.random(),y:Math.random(),r:40+Math.random()*90,ph:Math.random()*6}));
+const drawP=dt=>{const g=pcx,w=pcv.width/DPR,h=pcv.height/DPR;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);
+ BK.forEach(b=>{const x=b.x*w+st.mx*30,y=b.y*h+Math.sin(st.t*.2+b.ph)*20,r=g.createRadialGradient(x,y,0,x,y,b.r);r.addColorStop(0,rgba(st.acc,.1));r.addColorStop(1,rgba(st.acc,0));g.fillStyle=r;g.fillRect(x-b.r,y-b.r,b.r*2,b.r*2)});
+ PT.forEach(p=>{p.y-=p.sp*dt*p.z;if(p.y<-.02){p.y=1.02;p.x=Math.random()}const x=p.x*w+Math.sin(st.t*.5+p.ph)*12+st.mx*40*p.z,y=p.y*h+st.my*20*p.z,s=p.s*1.6*p.z+.6;g.fillStyle=rgba(p.s>1?st.acc2:[160,190,255],.2+.5*p.z);g.fillRect(x,y,s,s)})};
+
+/* ---------- цикл, удары, голограммы ---------- */
+const startSwing=()=>{if(st.swing<0)st.swing=0};
+const strike=()=>{const crit=Math.random()<.3,dm=(2.5+Math.random()*2.5)*(crit?1.5:1);st.hp-=dm;st.hit=1;if(st.hd)st.dmg.push({x:st.hd[0],y:st.hd[1]-10,t0:st.t,txt:(crit?'✦ ':'')+'-'+dm.toFixed(1),crit,vx:Math.random()-.5});if(st.hp<=0)st.hp=20};
+let hudT=0,ambI=3;
+const syncHUD=()=>{const d=3.0+(Math.sin(st.t*.7)+1)*.75;$('#hpS').style.width=((d-2.5)/3.5*100).toFixed(1)+'%';$('#hpSv').textContent=d.toFixed(1);
+ if(st.t-hudT>2.6){hudT=st.t;ambI=(ambI+1)%4;$('#hpT').querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',i===ambI))}
+ const r=Math.max(0,st.hp)/20,b=$('#thb');$('#thh').textContent=st.hp.toFixed(1);b.style.width=(r*100).toFixed(1)+'%';b.style.background=r>.6?'#3ddc97':r>.3?'#ffb547':'#ff4d6d';$('#thd').textContent=espDist()};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const setAcc3D=(a,b)=>{st.acc=hex(a);st.acc2=hex(b)};
+let lastT=performance.now();
+const frame=(dt)=>{if(!SW||!SH||!pcv.width)return;const ps=pose(),M=mats(ps);if(gl)drawGL(M,ps);drawOv(M,ps);drawP(dt);syncHUD()};
+const loop=()=>{requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(!st.vis||document.hidden||hero.classList.contains('compact'))return;
+ const tdt=reduce?0:dt;st.t+=tdt;st.mx+=(st.tmx-st.mx)*Math.min(1,dt*4);st.my+=(st.tmy-st.my)*Math.min(1,dt*4);st.drag+=st.dv*dt;st.dv*=Math.pow(.05,dt);st.hit=Math.max(0,st.hit-dt*3);st.hp=Math.min(20,st.hp+tdt*.8);
+ if(st.swing<0&&st.t>st.nextSwing&&!reduce)startSwing();
+ if(st.swing>=0){const b=st.swing;st.swing+=dt/.55;if(b<.5&&st.swing>=.5)strike();if(st.swing>=1){st.swing=-1;st.nextSwing=st.t+2.2+Math.random()*1.6}}
+ frame(dt)};
+const start3D=()=>{makeSkin();applySkin((ME()||{}).skin||null);drawEspBar();resize();new ResizeObserver(resize).observe(stage);
+ try{initGL()}catch(e){gl=null;hero.classList.add('nogl')}
+ new IntersectionObserver(es=>{st.vis=es[0].isIntersecting}).observe(hero);
+ glc.addEventListener('pointerdown',e=>{st.down=1;st.lx=e.clientX;st.moved=0});
+ addEventListener('pointerup',()=>{if(st.down&&st.moved<6)startSwing();st.down=0});addEventListener('pointercancel',()=>{st.down=0});
+ stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();st.tmx=(e.clientX-r.left)/r.width-.5;st.tmy=(e.clientY-r.top)/r.height-.5;if(st.down){const dx=e.clientX-st.lx;st.lx=e.clientX;st.moved+=Math.abs(dx);st.drag+=dx*.01;st.dv=dx*.4}});
+ stage.addEventListener('pointerleave',()=>{st.tmx=0;st.tmy=0});
+ loop()};
+
+/* ---------- компоненты ---------- */
+const crumb=(...p)=>`<nav class="crumb" aria-label="Путь"><a href="#home">Главная</a>${p.map(x=>`<span>/</span>${x}`).join('')}</nav>`;
+const initials=n=>n.split(/[\s&]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const priceTag=c=>{if(!c.price)return 'Бесплатно';const p=priceFor(c);return p<c.price?`${fmt(p)} MC <s style="opacity:.6;font-size:11px">${fmt(c.price)}</s>`:`${fmt(c.price)} MC`};
+const ccH=c=>{const r=ratingOf(c),k=CC[c.cat];return `<a class="cc hb rv" href="#c-${c.id}">
+ <div class="cpv" style="--c1:${c.c[0]};--c2:${c.c[1]}"><span class="mods">${c.m.slice(0,3).map(id=>`<span>${esc(MODS[id]?MODS[id].n:id)}</span>`).join('')}${c.m.length>3?`<span>+${c.m.length-3}</span>`:''}</span><span class="pr">${priceTag(c)}</span><span class="mono2" aria-hidden="true">${esc(initials(c.n))}</span>${owned(c.id)?'<span class="own">В библиотеке</span>':''}</div>
+ <div class="ccb"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${k[1]}">${k[0]}</span>${c.local?'<span class="tag c-demo">Сообщество</span>':''}<span class="tag" style="color:var(--mute)">v${esc(c.v)}</span></div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p>
+ <div class="ccf"><span class="au">${avH(c.a,'xs')}${esc(c.a)}</span><span><span class="stars">★</span> ${r.r.toFixed(1)} · ${fmt(c.dl)} ${ic(I.dl)}</span></div></div></a>`};
+const planH=p=>{const s=S.me&&subOf(S.me),act=s&&s.plan===p.id;return `<div class="plan rv${p.best?' best':''}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<h3>${p.n}</h3>
+ <div class="price">${fmt(p.price)} MC<small>${p.days?`≈ ${(p.price/p.days).toFixed(1)} MC в день`:'один раз'}</small></div>
+ <ul>${p.f.map(f=>`<li>${ic(I.check)}${esc(f)}</li>`).join('')}</ul><button class="btn ${p.best?'pr':''}" data-act="buyplan" data-p="${p.id}">${ic(I.cart)}${act?'Продлить':'Купить'}</button></div>`};
+const faqH=list=>`<div class="faq">${list.map(f=>`<details class="rv"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div>`;
+const subLine=n=>{const s=subOf(n);return s?(s.until?'До '+dstr(s.until):'Навсегда'):'Нет подписки'};
+
+/* ---------- меню клиента ---------- */
+let cmCat='combat',cmQ='',cmOpen=null;
+const sRow=(m,s,i)=>{const v=setVal(m.id,i);if(s[1]==='s')return `<div class="srow"><span>${esc(s[0])}</span><input type="range" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${v}" data-sl="${m.id}:${i}" aria-label="${esc(s[0])}"><output>${(+v).toFixed(s[4]<1?(s[4]<.1?2:1):0)} ${s[6]}</output></div>`;
+ if(s[1]==='o')return `<div class="srow"><span>${esc(s[0])}</span><div class="opts">${s[2].map((o,j)=>`<button type="button" data-act="sopt" data-m="${m.id}" data-i="${i}" data-v="${j}" aria-pressed="${v===j}">${esc(o)}</button>`).join('')}</div></div>`;
+ if(s[1]==='c')return `<div class="srow"><span>${esc(s[0])}</span><div class="opts">${s[2].map((o,j)=>`<button type="button" data-act="schk" data-m="${m.id}" data-i="${i}" data-v="${j}" aria-pressed="${!!v[j]}">${esc(o)}</button>`).join('')}</div></div>`;
+ return `<div class="srow"><span>${esc(s[0])}</span><span></span><button type="button" class="tg" data-act="sbool" data-m="${m.id}" data-i="${i}" aria-pressed="${!!v}" aria-label="${esc(s[0])}"></button></div>`};
+const mRow=m=>{const on=modOn(m.id);return `<div class="mr${on?' on':''}"><button type="button" class="mn" data-act="mset" data-m="${m.id}" aria-expanded="${cmOpen===m.id}">${esc(m.n)}</button>${m.s.length?`<button type="button" class="dots" data-act="mset" data-m="${m.id}" aria-label="Настройки ${esc(m.n)}">•••</button>`:''}<button type="button" class="tg" data-act="mtog" data-m="${m.id}" aria-pressed="${on}" aria-label="${esc(m.n)}"></button></div>${cmOpen===m.id?`<div class="mset"><p>${esc(m.d)}</p>${m.s.map((s,i)=>sRow(m,s,i)).join('')}</div>`:''}`};
+const grpH=(n,ms)=>`<section class="grpc"><header>${esc(n)}${ic(I.sort)}</header>${ms.map(mRow).join('')}</section>`;
+const presetsAll=()=>[{n:'Стандарт',k:'base',mods:Object.values(MODS).filter(m=>m.on).map(m=>m.id)},{n:'Только визуалы',k:'base',mods:['esp','tags','chams','tracers','amb','bright','wm','alist','thud','cross']},{n:'Бой',k:'base',mods:['aura','novel','sreset','aswap','abot','nofd','noslot','sprint','esp','thud']},...S.pre.map((p,i)=>({...p,k:'user',i})),...(S.me?(S.acc[S.me].lib||[]).map(cBy).filter(Boolean).map(c=>({n:c.n,k:'market',mods:c.m,id:c.id})):[])];
+const mgrH=k=>{if(k==='presets')return `<div class="mpane"><div class="prow"><span style="flex:1;min-width:180px"><b>Сохранить текущий набор</b><small>Запомнит, какие функции сейчас включены</small></span><input class="inp" id="prn" placeholder="Название" maxlength="24" style="width:170px"><button type="button" class="btn sm" data-act="presave">${ic(I.plus)}Сохранить</button></div>
+ ${presetsAll().map((p,j)=>`<div class="prow"><span style="flex:1;min-width:160px"><b>${esc(p.n)}</b><small>${p.k==='market'?'Из маркета · ':p.k==='user'?'Твой пресет · ':'Встроенный · '}${plw(p.mods.length,'fn')}</small></span><button type="button" class="btn sm" data-act="preload" data-j="${j}">Загрузить</button>${p.k==='user'?`<button type="button" class="ib" data-act="predel" data-i="${p.i}" aria-label="Удалить пресет">${ic(I.trash)}</button>`:''}</div>`).join('')}
+ <div class="prow"><span style="flex:1;min-width:180px"><b>Импорт по коду</b><small>Вставь код вида MC1.… — от друга или со страницы конфига</small></span><input class="inp" id="impc" placeholder="MC1.…" style="width:200px" aria-label="Код конфига"><button type="button" class="btn sm" data-act="impcode">${ic(I.dl)}Применить</button><button type="button" class="btn sm" data-act="expmenu">${ic(I.link)}Код меню</button></div>
+ ${S.me?'':'<p class="note" style="margin:0;color:#8b8e94">Войди, чтобы здесь появились конфиги из твоей библиотеки маркета.</p>'}</div>`;
+ if(k==='autobuy')return `<div class="mpane"><p style="margin:0;color:#b8bbc2">Auto Buy следит за аукционом сервера и покупает предмет, как только он появляется дешевле указанной цены.</p>${AUTOBUY.map(([n,p],i)=>{const o=S.ab[i]||{};return `<div class="prow"><span style="flex:1;min-width:160px"><b>${esc(n)}</b><small>Покупать не дороже</small></span><input class="inp" type="number" min="1" value="${o.p||p}" data-abp="${i}" aria-label="Максимальная цена: ${esc(n)}"><button type="button" class="tg" data-act="abtog" data-i="${i}" aria-pressed="${!!o.on}" aria-label="${esc(n)}"></button></div>`}).join('')}</div>`;
+ return `<div class="mpane"><p style="margin:0;color:#b8bbc2">Быстрое переключение между игровыми аккаунтами без перезапуска клиента.</p><div class="prow"><input class="inp" id="altn" placeholder="Ник аккаунта" maxlength="16" style="flex:1;width:auto"><button type="button" class="btn sm" data-act="altadd">${ic(I.plus)}Добавить</button></div>
+ ${S.alts.map((a,i)=>`<div class="prow"><span class="av xs" style="--a1:#9cc4ff;--a2:#3d7bff">${esc(a[0].toUpperCase())}</span><b style="flex:1">${esc(a)}</b><button type="button" class="btn sm" data-act="altuse" data-i="${i}">Войти</button><button type="button" class="ib" data-act="altdel" data-i="${i}" aria-label="Удалить">${ic(I.trash)}</button></div>`).join('')}</div>`};
+const drawCM=()=>{const box=$('#cmc');if(!box)return;$('#cm').querySelectorAll('.cms nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cmCat&&!cmQ));
+ const q=cmQ.trim().toLowerCase();
+ if(q){const ms=Object.values(MODS).filter(m=>(m.n+' '+m.d).toLowerCase().includes(q));box.className='cmc';box.innerHTML=ms.length?`<div class="cmcol">${grpH('Найдено: '+ms.length,ms.slice(0,Math.ceil(ms.length/2)))}</div><div class="cmcol">${ms.length>1?grpH('Ещё',ms.slice(Math.ceil(ms.length/2))):''}</div>`:'<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>';return}
+ if(MANAGER.some(m=>m[0]===cmCat)){box.className='';box.innerHTML=mgrH(cmCat);return}
+ const c=MENU.find(x=>x.id===cmCat),cols=[[],[]];c.g.forEach((g,i)=>cols[i%2].push(grpH(g[0],g[1].map(m=>MODS[m[0]]))));box.className='cmc';box.innerHTML=cols.map(x=>`<div class="cmcol">${x.join('')}</div>`).join('')};
+const cmH=()=>`<div class="cm rv" id="cm"><aside class="cms"><div class="lg"><svg><use href="#lg"/></svg></div><nav aria-label="Разделы меню"><h6>FEATURES</h6>${MENU.map(c=>`<button type="button" data-act="cmcat" data-c="${c.id}">${ic(I[c.ic])}${c.n}</button>`).join('')}<h6>MANAGER</h6>${MANAGER.map(m=>`<button type="button" data-act="cmcat" data-c="${m[0]}">${ic(I[m[2]])}${m[1]}</button>`).join('')}</nav>
+ <div class="cmu">${S.me?avH(S.me,'xs'):'<span class="av xs" style="--a1:#444;--a2:#222">?</span>'}<span><b>${esc(S.me||'Гость')}</b><small>${S.me?subLine(S.me):'Войди в аккаунт'}</small></span></div></aside>
+ <div class="cmm"><div class="cmt"><label>${ic(I.search)}<input id="cmq" placeholder="Search something" value="${esc(cmQ)}" aria-label="Поиск функций"></label><button type="button" class="ib" data-act="cmall" aria-label="Сбросить к стандартным">${ic(I.menu)}</button></div><div id="cmc"></div></div></div>`;
+let refCat='all',refQ='';
+const drawRef=()=>{const g=$('#refg');if(!g)return;const q=refQ.trim().toLowerCase(),ms=Object.values(MODS).filter(m=>(refCat==='all'||m.cat.id===refCat)&&(!q||(m.n+' '+m.d).toLowerCase().includes(q)));
+ g.innerHTML=ms.length?ms.map(m=>`<div class="rf"><span class="ri">${ic(I[m.cat.ic])}</span><span><b>${esc(m.n)}</b><p>${esc(m.d)}</p><span class="meta"><span>${m.cat.n} · ${esc(m.grp)}</span>${m.s.map(s=>`<span>${esc(s[0])}</span>`).join('')}</span></span></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>'};
+
+/* ---------- состояние маркета и профиля ---------- */
+let mkCat='all',mkPrice='all',mkSort='pop',mkQ='',ptab='over',rvStars=5,mkShown=12;
+const drawMk=()=>{const g=$('#mkg');if(!g)return;const q=mkQ.trim().toLowerCase();let l=allC().filter(c=>(mkCat==='all'||c.cat===mkCat)&&(mkPrice==='all'||(mkPrice==='free'?!c.price:mkPrice==='paid'?c.price:mkPrice==='lib'?owned(c.id):c.a===S.me))&&(!q||(c.n+' '+c.d+' '+c.a).toLowerCase().includes(q)));
+ const so={pop:(a,b)=>b.dl-a.dl,new:(a,b)=>tsOf(b.up)-tsOf(a.up),rate:(a,b)=>ratingOf(b).r-ratingOf(a).r,cheap:(a,b)=>a.price-b.price,exp:(a,b)=>b.price-a.price};l.sort(so[mkSort]);
+ const more=$('#mkmore');g.innerHTML=l.length?l.slice(0,mkShown).map(ccH).join(''):'<div class="empty" style="grid-column:1/-1">Ничего не нашлось. Попробуй другую категорию или запрос.</div>';if(more){more.hidden=l.length<=mkShown;more.querySelector('b').textContent=l.length-Math.min(l.length,mkShown)}observe()};
+
+/* ---------- страницы ---------- */
+const V={
+home(){const cs=allC(),avg=cs.reduce((s,c)=>s+ratingOf(c).r,0)/cs.length,dls=cs.reduce((s,c)=>s+c.dl,0);return {title:'MentozCrack.cc — Начало великого',
+ hero:`<div class="${firstHome?'':'quick'}"><div class="pill"><span class="dot"></span><span id="onl">1 284</span> онлайн · сборка 2.4.1</div>
+ <svg class="ttl" viewBox="0 0 760 112" role="img" aria-label="MentozCrack.cc"><defs><linearGradient id="tg" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#a9c8ff"/><stop offset="1" stop-color="#39d0ff"/></linearGradient></defs>
+ <text class="t-g1" x="3" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text><text class="t-g2" x="-3" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text>
+ <text class="t-fl" x="0" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text><text class="t-st" x="0" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text>
+ <text class="t-fl" x="652" y="86" style="font-size:44px;letter-spacing:0" fill="#39d0ff">.cc</text><text class="t-st" x="652" y="86" style="font-size:44px;letter-spacing:0">.cc</text></svg>
+ <p class="tagl"><span id="tw" class="gt"></span><span class="cur" aria-hidden="true"></span></p>
+ <p class="lead">Клиент для Minecraft с меню, в котором всё под рукой: ${FN} функций, гибкие пресеты, свои визуалы и маркет конфигов от сообщества.</p>
+ <div class="cta"><a class="btn pr" href="#buy">${ic(I.cart)}Купить</a><a class="btn" href="#features">Подробнее ${ic(I.spark)}</a></div>
+ <div class="hstats"><div><b data-n="${FN}">0</b><span>функций</span></div><div><b data-n="${cs.length}">0</b><span>конфигов в маркете</span></div><div><b data-n="${dls}">0</b><span>загрузок конфигов</span></div></div></div>`,
+ body:`<section class="sec"><div class="sh rv"><div><h2>Что внутри MentozCrack</h2><p>Всё, что видно на модели сверху, — настоящие визуалы клиента. Ниже — остальные системы.</p></div></div><div class="fg">
+  ${[['layers','Продуманное меню','Пять категорий, поиск по функциям и настройки каждой функции в один клик.'],['eye','Визуалы','ESP с рамкой, скелетом и обводкой, Chams, Tracers и Target HUD — включай их прямо на модели.'],['gear','Пресеты','Сохраняй наборы функций и переключайся между ними за секунду.'],['cart','Маркет конфигов','Готовые конфиги от сообщества: рейтинг, отзывы, версии и библиотека.'],['user','Профиль','Подписка, баланс, библиотека, свой скин на главной и цвет интерфейса.'],['dl','Лаунчер','Сам обновляет клиент и подтягивает конфиги из твоей библиотеки.']].map(f=>`<div class="card spot hb rv"><span class="fi">${ic(I[f[0]])}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
+ <section class="sec"><div class="stats3 rv"><div><b class="gt" data-c="${FN}">${FN}</b><span>функций в пяти категориях</span></div><div><b class="gt">${cs.length}</b><span>конфигов в маркете</span></div><div><b class="gt">${fmt(dls)}</b><span>загрузок конфигов</span></div><div><b class="gt">${avg.toFixed(1)}</b><span>средний рейтинг конфигов</span></div></div></section>
+ <section class="sec"><div class="sh rv"><div><h2>Топ маркета</h2><p>Самые скачиваемые конфиги. Бесплатные ставятся в один клик.</p></div><a class="btn" href="#market">Весь маркет ${ic(I.spark)}</a></div><div class="mk">${[...cs].sort((a,b)=>b.dl-a.dl).slice(0,4).map(ccH).join('')}</div></section>
+ <section class="sec"><div class="sh rv"><div><h2>Тарифы</h2><p>Функции одинаковые во всех тарифах — отличаются срок и бонусы.</p></div></div><div class="plans">${PLANS.map(planH).join('')}</div></section>
+ <section class="sec"><div class="sh rv"><div><h2>Частые вопросы</h2></div><a class="btn" href="#support">Поддержка</a></div>${faqH(FAQ.slice(0,4))}</section>`,after:typeTag}},
+features(){return {title:'Функции',compact:1,
+ hero:`${crumb('<span>Функции</span>')}<h1>Функции клиента</h1><p class="lead">${FN} функций в пяти категориях. Ниже — точная копия меню: переключай функции, открывай настройки через «•••», сохраняй пресеты.</p>`,
+ body:`<section class="sec">${cmH()}</section><section class="sec"><div class="sh"><div><h2>Справочник функций</h2><p>Что делает каждая функция и что в ней настраивается.</p></div></div>
+ <div class="tool"><div class="chips" role="group" aria-label="Категория">${[['all','Все'],...MENU.map(c=>[c.id,c.n])].map(c=>`<button type="button" class="chip" data-act="refcat" data-v="${c[0]}" aria-pressed="${refCat===c[0]}">${c[1]}</button>`).join('')}</div><input class="inp" id="refq" type="search" placeholder="Найти функцию" aria-label="Найти функцию" value="${esc(refQ)}"></div><div class="ref" id="refg"></div></section>`,after:()=>{drawCM();drawRef()}}},
+market(){const cnt=k=>allC().filter(c=>c.cat===k).length;return {title:'Маркет конфигов',compact:1,sk:'grid',
+ hero:`${crumb('<span>Маркет конфигов</span>')}<h1>Маркет конфигов</h1><p class="lead">Готовые наборы настроек от команды и сообщества. Купленные и бесплатные конфиги попадают в библиотеку и сразу доступны в Presets.</p><div class="cta"><button class="btn pr" data-act="pub">${ic(I.upload)}Опубликовать конфиг</button>${S.me?`<a class="btn" href="#u-${encodeURIComponent(S.me)}" data-tab="lib">${ic(I.layers)}Моя библиотека</a>`:''}</div>`,
+ body:`<div class="tool"><div class="chips" role="group" aria-label="Категория">${[['all','Все',allC().length],...Object.keys(CC).map(k=>[k,CC[k][0],cnt(k)])].map(c=>`<button type="button" class="chip" data-act="mkcat" data-v="${c[0]}" aria-pressed="${mkCat===c[0]}">${c[1]} <b>${c[2]}</b></button>`).join('')}</div>
+ <div class="r2"><input class="inp" id="mkq" type="search" placeholder="Название или автор" aria-label="Поиск конфигов" value="${esc(mkQ)}"><select class="inp" id="mkp" aria-label="Цена"><option value="all">Любая цена</option><option value="free"${mkPrice==='free'?' selected':''}>Бесплатные</option><option value="paid"${mkPrice==='paid'?' selected':''}>Платные</option>${S.me?`<option value="lib"${mkPrice==='lib'?' selected':''}>В моей библиотеке</option><option value="mine"${mkPrice==='mine'?' selected':''}>Мои конфиги</option>`:''}</select><select class="inp" id="mks" aria-label="Сортировка">${[['pop','Популярные'],['new','Новые'],['rate','По рейтингу'],['cheap','Сначала дешёвые'],['exp','Сначала дорогие']].map(o=>`<option value="${o[0]}"${mkSort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div></div>
+ ${discount()?`<p class="note" style="margin:-6px 0 16px;color:var(--acc2)">${ic(I.crown)} Твоя скидка в маркете по тарифу: ${discount()}%</p>`:''}<div class="mk" id="mkg"></div><div style="text-align:center;margin-top:22px"><button class="btn" id="mkmore" data-act="mkmore" hidden>Показать ещё · <b></b></button></div>
+ <section class="sec" style="margin-top:56px"><div class="sh"><div><h2>Авторы</h2><p>Кто делает конфиги для маркета.</p></div></div><div class="fg">${Object.keys(BU).map(n=>{const cs=allC().filter(c=>c.a===n);return `<a class="card spot hb rv" href="#u-${n}" style="display:flex;gap:14px;align-items:center">${avH(n)}<span style="flex:1"><b style="display:block;font-size:16px">${esc(n)}</b><span style="color:var(--mute);font-size:13.5px">${plw(cs.length,'cfg')} · ${fmt(cs.reduce((s,c)=>s+c.dl,0))} загрузок</span></span>${roleB(n)}</a>`}).join('')}</div></section>`,after:drawMk}},
+c(id){const c=cBy(id);if(!c)return V.nf();const r=ratingOf(c),k=CC[c.cat],own=owned(c.id),mine=c.a===S.me,rv=rvOf(c.id),myRv=S.me&&rv.some(x=>x[0]===S.me),p=priceFor(c);
+ const byCat=MENU.map(m=>[m,c.m.filter(x=>MODS[x]&&MODS[x].cat.id===m.id)]).filter(x=>x[1].length);
+ return {title:c.n,compact:1,
+ hero:`${crumb('<a href="#market">Маркет</a>',`<span>${esc(c.n)}</span>`)}<h1>${esc(c.n)}</h1><div class="cta" style="align-items:center;color:var(--mute);gap:14px"><span class="tag ${k[1]}">${k[0]}</span>${c.local?'<span class="tag c-demo">Сообщество</span>':''}<span class="au">${avH(c.a,'xs')}${uLink(c.a,esc(c.a))}</span><span><span class="stars">${stars(r.r)}</span> ${r.r.toFixed(1)} · ${plw(r.n,'vote')}</span><span>${plw(c.dl,'dl')}</span></div>`,
+ body:`<div class="det"><div style="display:flex;flex-direction:column;gap:18px">
+  <div class="cpv rv" style="--c1:${c.c[0]};--c2:${c.c[1]}"><span class="mods">${c.m.slice(0,6).map(x=>`<span>${esc(MODS[x]?MODS[x].n:x)}</span>`).join('')}</span><span class="mono2" aria-hidden="true">${esc(initials(c.n))}</span></div>
+  <div class="box rv"><h4>Описание</h4><p style="margin:0;color:#c3cbe0;white-space:pre-line">${esc(c.d)}</p></div>
+  <div class="box rv"><h4>Функции в конфиге<small>${plw(c.m.length,'fn')}</small></h4>${byCat.map(([m,ids])=>`<div class="grp" style="margin:6px 0 10px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center">${ic(I[m.ic])}${m.n}</div><div class="mlist" style="margin-bottom:10px">${ids.map(x=>`<span title="${esc(MODS[x].d)}"><i></i>${esc(MODS[x].n)}</span>`).join('')}</div>`).join('')}</div>
+  ${(c.log||[]).length?`<div class="box rv"><h4>${ic(I.layers)}История версий<small>v${esc(c.v)}</small></h4>${c.log.slice(0,8).map((l,i)=>`<div class="kv"><div><span><b style="color:${i?'var(--mute)':'var(--acc2)'}" class="mono">v${esc(l[0])}</b> · ${esc(l[2])}</span><span>${esc(l[1])}</span></div></div>`).join('')}</div>`:''}
+  <div class="box rv"><h4>Отзывы<small>${plw(rv.length,'rv')}</small></h4>${own&&!myRv&&!mine?`<form id="rvf" style="margin-bottom:10px"><div class="rate" role="radiogroup" aria-label="Оценка">${[1,2,3,4,5].map(i=>`<button type="button" data-act="rvstar" data-v="${i}" class="${i<=rvStars?'on':''}" aria-label="${i} из 5">★</button>`).join('')}</div><textarea class="inp" id="rvt" rows="3" maxlength="400" placeholder="Как играется с этим конфигом?" style="margin:10px 0"></textarea><button class="btn sm pr">${ic(I.chat)}Оставить отзыв</button></form>`:!own&&!mine?'<p class="note" style="margin:0 0 6px">Отзыв можно оставить после покупки или получения конфига.</p>':''}
+  ${rv.length?rv.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="rvw">${avH(x[0],'xs')}<div style="flex:1"><b>${uLink(x[0],esc(x[0]))}</b> <span class="stars">${stars(x[1])}</span> <span class="note">${esc(x[3].split(' ')[0])}</span><p>${esc(x[2])}</p></div>${x[0]===S.me||S.staff?`<button type="button" class="ib" data-act="delrv" data-c="${c.id}" data-i="${i}" aria-label="Удалить отзыв">${ic(I.trash)}</button>`:''}</div>`).join(''):'<p class="note" style="margin:0">Отзывов пока нет.</p>'}</div></div>
+  <aside class="side"><div class="box"><div class="price">${c.price?fmt(p)+' MC':'Бесплатно'}${p<c.price?` <s style="font-size:16px;color:var(--mute)">${fmt(c.price)} MC</s>`:''}</div><p class="note" style="margin:6px 0 16px">${mine?'Это твой конфиг.':own?'Конфиг уже в твоей библиотеке.':c.price?'Оплата MentosCoins с баланса.':'Добавится в библиотеку бесплатно.'}</p>
+   <div style="display:flex;flex-direction:column;gap:8px">${own?`<button class="btn pr" data-act="apply" data-c="${c.id}">${ic(I.bolt)}Применить в меню</button>`:mine?'':`<button class="btn pr" data-act="getcfg" data-c="${c.id}">${ic(c.price?I.cart:I.dl)}${c.price?'Купить за '+mc(p):'Получить бесплатно'}</button>`}
+   <div style="display:flex;gap:8px"><button class="btn${faved(c.id)?' on':''}" style="flex:1" data-act="fav" data-c="${c.id}">${ic(I.heart)}${faved(c.id)?'В избранном':'В избранное'}</button><button class="ib" style="height:46px;width:46px" data-act="share" data-c="${c.id}" aria-label="Скопировать ссылку">${ic(I.link)}</button></div>
+   ${own||mine?`<button class="btn" data-act="cfgcode" data-c="${c.id}">${ic(I.link)}Скопировать код конфига</button>`:''}${mine?`<button class="btn" data-act="editcfg" data-c="${c.id}">${ic(I.edit)}Выпустить новую версию</button>`:S.me?`<button class="btn sm" style="color:var(--mute)" data-act="report" data-c="${c.id}">${ic(I.shield)}Пожаловаться</button>`:''}${mine||S.staff?`<button class="btn dg" data-act="delcfg" data-c="${c.id}">${ic(I.trash)}Удалить конфиг</button>`:''}</div></div>
+   <div class="box kv"><div><span>Версия</span><b>${esc(c.v)}</b></div><div><span>Обновлён</span><b>${esc(c.up)}</b></div><div><span>Загрузок</span><b>${fmt(c.dl)}</b></div><div><span>Рейтинг</span><b>${r.r.toFixed(2)}</b></div></div>
+   <a class="box" href="#u-${encodeURIComponent(c.a)}" style="display:flex;gap:12px;align-items:center;color:var(--ink)">${avH(c.a)}<span style="flex:1"><b style="display:block">${esc(c.a)}</b><span class="note">${plw(allC().filter(x=>x.a===c.a).length,'cfg')} в маркете</span></span>${roleB(c.a)}</a>
+   <div class="box"><h4>Как поставить</h4><ol style="margin:0;padding-left:20px;color:#c3cbe0;font-size:14.5px;line-height:1.7"><li>Получи или купи конфиг</li><li>Открой меню клиента → Presets</li><li>Выбери его в блоке «Из маркета»</li></ol></div></aside></div>`}},
+buy(){const s=S.me&&subOf(S.me);return {title:'Купить',compact:1,
+ hero:`${crumb('<span>Купить</span>')}<h1>Тарифы MentozCrack</h1><p class="lead">Функции одинаковые во всех тарифах. Отличаются срок, приоритет поддержки, скидка в маркете и ранний доступ.</p>${s?`<div class="pill" style="margin:0">${ic(I.crown)} У тебя активна подписка: ${esc(PLANS.find(p=>p.id===s.plan).n)} · ${subLine(S.me)}</div>`:''}`,
+ body:`<section class="sec"><div class="plans">${PLANS.map(planH).join('')}</div>
+ <div class="box rv" style="margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b style="display:block">Промокод</b><span class="note">Скидка применится к следующей покупке тарифа</span></span><input class="inp" id="promo" placeholder="Например, MENTOZ" maxlength="16" style="width:220px;text-transform:uppercase"><button class="btn" data-act="promo">${ic(I.gift)}Применить</button><span id="promoS" class="note"></span></div></section>
+ <section class="sec"><div class="sh"><div><h2>Вопросы об оплате</h2></div></div>${faqH([FAQ[3],FAQ[5]])}</section>`}},
+support(){return {title:'Поддержка',compact:1,
+ hero:`${crumb('<span>Поддержка</span>')}<h1>Поддержка</h1><p class="lead">Ответы на частые вопросы, статус сервисов и связь с командой.</p>`,
+ body:`<div class="det"><div>${faqH(FAQ)}</div><aside class="side"><div class="box"><h4>${ic(I.chat)}Написать в поддержку</h4><p class="note" style="margin:0 0 14px">Отвечаем в среднем за 15 минут.</p><button class="btn pr" style="width:100%" data-act="tg">Открыть Telegram-бота</button></div>
+ <div class="box kv"><h4>${ic(I.shield)}Статус сервисов</h4><div><span>Лаунчер</span><b style="color:var(--ok)">● работает</b></div><div><span>Маркет</span><b style="color:var(--ok)">● работает</b></div><div><span>Аккаунты</span>${DEMO()?'<b style="color:var(--warn)">● демо-режим</b>':'<b style="color:var(--ok)">● работает</b>'}</div></div>
+ <div class="box"><h4>${ic(I.gift)}Деньги за видео</h4><p class="note" style="margin:0;font-size:14px">Снимаешь ролики с MentozCrack? Пришли ссылку в поддержку — за видео от 1 000 просмотров начислим бонус в MentosCoins.</p></div></aside></div>`}},
+u(n){if(!isUser(n))return V.nf();const u=uOf(n),self=n===S.me,a=S.acc[n],pubs=allC().filter(c=>c.a===n),rvc=allC().reduce((s,c)=>s+rvOf(c.id).filter(x=>x[0]===n).length,0),lib=self?(a.lib||[]):[],days=u.joined?Math.max(0,Math.floor((Date.now()-tsOf(u.joined))/864e5)):0;
+ return {title:'Профиль '+n,compact:1,sk:'profile',
+ hero:`${crumb(`<span>${self?'Личный кабинет':'Профиль'}</span>`)}<h1>${self?'Личный кабинет':'Профиль участника'}</h1>`,
+ body:`<section class="pfh rv"><div class="pfb" style="background:${BAN[u.banner]||BAN.b6};background-size:220% 220%"></div><div class="pfm">${avH(n,'lg')}<div class="pfn"><h2>${esc(n)}${roleB(n)}</h2><p>${esc(u.bio||'Пока ничего о себе не рассказал.')}</p></div>
+  <div class="cta">${self?`<a class="btn" href="#profile-edit">${ic(I.edit)}Настройки</a><button class="btn" data-act="logout">${ic(I.out)}Выйти</button>`:`<button class="btn" data-act="pm">${ic(I.chat)}Написать</button>`}</div></div>
+  <div class="pst">${self?`<div><b>${fmt(a.bal||0)}</b><span>MentosCoins</span></div><div><b>${lib.length}</b><span>в библиотеке</span></div>${a.sales?`<div><b>${fmt(a.sales)}</b><span>продаж · +${mc(a.earned||0)}</span></div>`:''}`:''}<div><b>${pubs.length}</b><span>опубликовано</span></div><div><b>${rvc}</b><span>${pl(rvc,W.rv)}</span></div><div><b>${days}</b><span>${pl(days,W.day)} на сайте</span></div></div></section>
+  <div class="pg"><div><div class="chips" role="tablist" style="margin-bottom:16px">${[['over','Обзор'],...(self?[['lib','Библиотека'],['fav','Избранное'],['wallet','Кошелёк']]:[]),['pub','Опубликованные'],...(self&&S.staff?[['staff','Модерация']]:[])].map(t=>`<button type="button" class="chip" role="tab" data-act="ptab" data-v="${t[0]}" aria-pressed="${ptab===t[0]}" aria-selected="${ptab===t[0]}">${t[1]}</button>`).join('')}</div><div id="ptb">${ptabH(n)}</div></div>
+  <aside class="side">${self?`<div class="box"><h4>${ic(I.crown)}Подписка</h4>${subBox(n)}</div><div class="box"><h4>${ic(I.wallet)}Кошелёк</h4><div class="price" style="display:flex;align-items:center;gap:10px">${coin}${mc(a.bal||0)}</div><p class="note" style="margin:6px 0 14px">MentosCoins — валюта сайта: ими оплачиваются тарифы и конфиги, авторы получают 80% с продаж.${DEMO()?' Сейчас демо-режим: монеты бесплатные.':''}</p>${S.topup?`<button class="btn" style="width:100%" data-act="topup">${ic(I.plus)}Пополнить на ${MC_CORE.TOPUP} MC</button>`:`<button class="btn" style="width:100%" data-act="tg">${ic(I.chat)}Пополнить через поддержку</button>`}<a class="btn sm" style="width:100%;margin-top:8px" href="#u-${encodeURIComponent(n)}" data-tab="wallet">История операций</a></div>
+   <div class="box" style="display:flex;gap:16px;align-items:center"><canvas class="skinp" id="skp" width="16" height="32" aria-label="Скин спереди"></canvas><span><b style="display:block">Скин на главной</b><span class="note">${a.skin?'Твой скин уже на 3D-модели.':'Загрузи свой скин в настройках — он появится на 3D-модели.'}</span></span></div>`:''}
+   <div class="box"><h4>${ic(I.spark)}Значки</h4><div class="mlist">${badges(n).map(b=>`<span style="${b[2]?'':'opacity:.4'}">${ic(I[b[1]])}${b[0]}</span>`).join('')}</div></div></aside></div>`,after:()=>{if(self)drawSkinPrev()}}},
+'profile-edit'(){if(!S.me)return {title:'Профиль',compact:1,hero:`${crumb('<span>Профиль</span>')}<h1>Нужен вход</h1><p class="lead">Войди или зарегистрируйся, чтобы открыть личный кабинет.</p><div class="cta"><button class="btn" data-act="auth" data-m="in">Войти</button><button class="btn pr" data-act="auth" data-m="up">Регистрация</button></div>`,body:''};
+ const a=S.acc[S.me];return {title:'Настройки профиля',compact:1,
+ hero:`${crumb(`<a href="#u-${encodeURIComponent(S.me)}">Личный кабинет</a>`,'<span>Настройки</span>')}<h1>Настройки профиля</h1><p class="lead">Аватар, баннер, цвет сайта, ссылки и свой скин для 3D-модели на главной.</p>`,
+ body:`<form class="box form" id="pe" novalidate style="max-width:820px">
+ <div class="fl"><label>Аватар</label><div class="upl"><span id="pav">${avH(S.me,'lg')}</span><label class="btn sm" for="pfile" style="margin:0">${ic(I.upload)}Загрузить фото</label><input id="pfile" type="file" accept="image/*" hidden><button type="button" class="btn sm" data-act="rmav" id="rmav"${a.avatar?'':' hidden'}>${ic(I.trash)}Убрать</button></div></div>
+ <div class="fl"><label>Цвет аватара</label><div class="swc" id="swa">${Object.keys(AVC).map(k=>`<button type="button" data-act="sw" data-key="avc" data-v="${k}" aria-pressed="${(a.avc||'blue')===k}" aria-label="${k}" style="background:linear-gradient(140deg,${AVC[k][0]},${AVC[k][1]})"></button>`).join('')}</div></div>
+ <div class="fl"><label>Баннер</label><div class="swc bn">${Object.keys(BAN).map(k=>`<button type="button" data-act="sw" data-key="banner" data-v="${k}" aria-pressed="${(a.banner||'b1')===k}" aria-label="${k}" style="background:${BAN[k]}"></button>`).join('')}</div></div>
+ <div class="fl"><label>Цвет сайта</label><div class="swc">${Object.keys(ACCS).map(k=>`<button type="button" data-act="sw" data-key="accent" data-v="${k}" aria-pressed="${(a.accent||'blue')===k}" aria-label="${k}" style="background:linear-gradient(135deg,${ACCS[k][0]},${ACCS[k][1]})"></button>`).join('')}</div><small>Меняет акцент интерфейса и подсветку 3D-модели.</small></div>
+ <div class="fl"><label>Скин для 3D-модели</label><div class="upl"><canvas class="skinp" id="skp" width="16" height="32" style="width:64px;height:128px"></canvas><label class="btn sm" for="sfile" style="margin:0">${ic(I.upload)}Загрузить скин .png</label><input id="sfile" type="file" accept="image/png" hidden><button type="button" class="btn sm" data-act="rmskin">Вернуть стандартный</button></div><small>Формат Minecraft: PNG 64×64 или 64×32.</small></div>
+ <div class="fl"><label for="pbio">О себе<span id="pbc">0/200</span></label><textarea class="inp" id="pbio" rows="3" maxlength="200">${esc(a.bio||'')}</textarea></div>
+ <div class="two"><div class="fl"><label for="ptg">Telegram</label><input class="inp" id="ptg" maxlength="32" value="${esc(a.tg||'')}" placeholder="никнейм"></div><div class="fl"><label for="pds">Discord</label><input class="inp" id="pds" maxlength="32" value="${esc(a.ds||'')}" placeholder="никнейм"></div></div>
+ <p class="err" id="pee" role="alert"></p>
+ <div class="cta"><button class="btn pr">${ic(I.check)}Сохранить</button><a class="btn" href="#u-${encodeURIComponent(S.me)}">Отмена</a><span class="sp"></span><button type="button" class="btn dg" data-act="delacc">${ic(I.trash)}Удалить аккаунт</button></div></form>
+ <form class="box form" id="pw" novalidate style="max-width:820px;margin-top:18px"><h4 style="margin:0">${ic(I.shield)}Смена пароля</h4><input type="text" autocomplete="username" value="${esc(S.me)}" hidden><div class="two"><div class="fl"><label for="pw0">Текущий пароль</label><input class="inp" id="pw0" type="password" autocomplete="current-password" maxlength="64"></div><div class="fl"><label for="pw1">Новый пароль</label><input class="inp" id="pw1" type="password" autocomplete="new-password" maxlength="64"></div><div class="fl"><label for="pw2">Повтори новый</label><input class="inp" id="pw2" type="password" autocomplete="new-password" maxlength="64"></div></div><p class="err" id="pwe" role="alert"></p><div><button class="btn">${ic(I.check)}Сменить пароль</button></div></form>`,after:initEdit}},
+nf(){return {title:'Не найдено',compact:1,hero:`${crumb('<span>404</span>')}<h1>Страница не найдена</h1><p class="lead">Такого конфига, профиля или раздела нет.</p><div class="cta"><a class="btn pr" href="#home">На главную</a></div>`,body:''}}};
+function subBox(n){const s=subOf(n);if(!s)return `<p class="note" style="margin:0 0 14px">Подписки нет. Все функции и маркет откроются после покупки.</p><a class="btn pr" style="width:100%" href="#buy">${ic(I.cart)}Выбрать тариф</a>`;
+ const pln=PLANS.find(p=>p.id===s.plan),left=s.until?Math.max(0,Math.ceil((s.until-Date.now())/864e5)):0,frac=s.until?Math.min(1,left/pln.days):1,C=2*Math.PI*40;
+ return `<div class="subc"><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" stroke="rgba(255,255,255,.08)"/><circle cx="48" cy="48" r="40" stroke="url(#lgG)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" fill="#fff" style="font:700 18px Unbounded,sans-serif">${s.until?left:'∞'}</text></svg><span><b style="display:block;font-size:17px">${esc(pln.n)}</b><span class="note">${s.until?'до '+dstr(s.until)+' · '+plw(left,'day'):'бессрочно'}</span></span></div><a class="btn" style="width:100%;margin-top:14px" href="#buy">${s.until?'Продлить':'Тарифы'}</a>`}
+function badges(n){const a=S.acc[n],s=subOf(n),pubs=allC().filter(c=>c.a===n).length,rvn=allC().reduce((x,c)=>x+rvOf(c.id).filter(r=>r[0]===n).length,0);
+ return [['Первая покупка','cart',!!(a&&(a.buys||0)>0)||!a],['Автор конфигов','upload',pubs>0],['Критик','chat',rvn>0],['Подписчик','crown',!!s||!a],['Коллекционер','layers',!!(a&&(a.lib||[]).length>=5)||(!a&&pubs>2)]]}
+function ptabH(n){const self=n===S.me,a=S.acc[n];
+ if(ptab==='lib'&&self){const l=(a.lib||[]).map(cBy).filter(Boolean);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:`<div class="box empty">Библиотека пуста. <a href="#market">Открой маркет</a> — бесплатные конфиги добавляются в один клик.</div>`}
+ if(ptab==='fav'&&self){const l=(a.fav||[]).map(cBy).filter(Boolean);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:'<div class="box empty">В избранном пусто.</div>'}
+ if(ptab==='wallet'&&self){const t=a.tx||[];return `<div class="box rv"><h4>${ic(I.wallet)}История операций<small>${mc(a.bal||0)} на балансе</small></h4>${t.length?`<div class="kv">${t.map(x=>`<div><span>${esc(x[2])}<br><small class="note">${esc(dstr(x[0]))}</small></span><b class="mono" style="color:${x[1]>0?'var(--ok)':'var(--ink)'};white-space:nowrap">${x[1]>0?'+':''}${mc(x[1])}</b></div>`).join('')}</div>`:'<p class="note" style="margin:0">Операций пока нет.</p>'}</div>`}
+ if(ptab==='staff'&&self&&S.staff){setTimeout(loadReports,0);return `<div class="box rv" style="margin-bottom:16px"><h4>${ic(I.shield)}Жалобы на конфиги</h4><div id="reps"><p class="note" style="margin:0">Загружаю…</p></div></div>
+  <div class="box rv form" style="margin-bottom:16px"><h4>${ic(I.wallet)}Начислить или списать MentosCoins</h4><div class="two"><div class="fl"><label for="gname">Ник</label><input class="inp" id="gname" maxlength="16"></div><div class="fl"><label for="gamt">Сумма, MC</label><input class="inp" id="gamt" type="number" placeholder="500 или -500"></div></div><div class="fl"><label for="gnote">Комментарий для истории</label><input class="inp" id="gnote" maxlength="80" placeholder="Например: оплата через поддержку"></div><div><button type="button" class="btn pr" data-act="grant">${ic(I.check)}Провести</button></div><p class="note" style="margin:0">Только для администраторов (ADMIN_USERS на сервере).</p></div>
+  <div class="box rv form"><h4>${ic(I.crown)}Роль пользователя</h4><div class="two"><div class="fl"><label for="rname">Ник</label><input class="inp" id="rname" maxlength="16"></div><div class="fl"><label for="rrole">Роль</label><select class="inp" id="rrole" style="width:100%"><option value="user">Пользователь</option><option value="creator">Автор конфигов</option><option value="mod">Модератор</option><option value="prem">Premium</option></select></div></div><div><button type="button" class="btn" data-act="setrole">Сохранить роль</button></div></div>`}
+ if(ptab==='pub'){const l=allC().filter(c=>c.a===n);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:`<div class="box empty">Опубликованных конфигов нет.${self?' <a href="#market" data-act="pub">Опубликовать первый</a>':''}</div>`}
+ const u=uOf(n),pubs=allC().filter(c=>c.a===n).slice(0,2);
+ return `<div class="box kv rv"><h4>Информация</h4><div><span>Роль</span><b>${ROLE[u.role][0]}</b></div><div><span>На сайте с</span><b>${esc(u.joined||'—')}</b></div>${self?`<div><span>Подписка</span><b>${subLine(n)}</b></div>`:''}${u.tg?`<div><span>Telegram</span><a href="https://t.me/${encodeURIComponent(u.tg)}" target="_blank" rel="noopener">@${esc(u.tg)}</a></div>`:''}${u.ds?`<div><span>Discord</span><b>${esc(u.ds)}</b></div>`:''}</div>
+ ${pubs.length?`<div class="sh" style="margin:22px 0 12px"><h2 style="font-size:20px">Конфиги автора</h2></div><div class="mk">${pubs.map(ccH).join('')}</div>`:''}`}
+
+const loadReports=async()=>{const el=$('#reps');if(!el)return;try{const r=await call('reports');const l=r.reports||[];el.innerHTML=l.length?`<div class="kv">${l.map(x=>`<div><span><a href="#c-${esc(x.id)}">${esc(x.n)}</a> · ${esc(x.by)} · <small class="note">${esc(x.at)}</small><br>${esc(x.reason)}</span><button type="button" class="btn sm" data-act="closerep" data-i="${x.i}">Закрыть</button></div>`).join('')}</div>`:'<p class="note" style="margin:0">Открытых жалоб нет.</p>'}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}};
+/* ---------- базовый UI ---------- */
+const toast=(msg,icn)=>{const el=document.createElement('div');el.className='toast';el.innerHTML=ic(I[icn]||I.check)+`<span>${esc(msg)}</span>`;$('#toasts').appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),350)},3400)};
+const copy=(txt,ok)=>{try{navigator.clipboard.writeText(txt).then(()=>toast(ok,'link'),()=>toast('Не удалось скопировать','info'))}catch(e){toast('Не удалось скопировать','info')}};
+let lastFocus=null;
+const openOv=o=>{lastFocus=document.activeElement;o.classList.add('open')};
+const closeOv=o=>{if(!o.classList.contains('open'))return;o.classList.remove('open');if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))lastFocus.focus()};
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)}));
+let cAct=null,cIn=null;const confirmD=(t,msg,btn,fn,inp)=>{$('#ct').textContent=t;$('#cm').textContent=msg;$('#cyes').textContent=btn;cAct=fn;const w=$('#cinw');w.innerHTML='';cIn=null;
+ if(inp){cIn=document.createElement(inp.area?'textarea':'input');cIn.className='inp';if(inp.pw){cIn.type='password';cIn.autocomplete='current-password'}if(inp.area)cIn.rows=3;cIn.maxLength=inp.area?300:64;cIn.placeholder=inp.ph||'';cIn.setAttribute('aria-label',inp.ph||t);w.appendChild(cIn)}
+ openOv($('#cov'));if(cIn)cIn.focus()};
+$('#cyes').addEventListener('click',()=>{const f=cAct,v=cIn?cIn.value:undefined;if(cIn&&!v.trim()){cIn.focus();return}cAct=null;closeOv($('#cov'));if(f)f(v)});
+const applyAccent=k=>{k=k||(ME()||{}).accent||'blue';const c=ACCS[k]||ACCS.blue,r=document.documentElement.style;r.setProperty('--acc',c[0]);r.setProperty('--acc2',c[1]);setAcc3D(c[0],c[1])};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+const observe=()=>document.querySelectorAll('.rv:not(.in)').forEach((el,i)=>{el.style.transitionDelay=Math.min(i%6,5)*60+'ms';io.observe(el)});
+if('IntersectionObserver' in window&&!reduce)document.documentElement.classList.add('js-rv');
+const countUp=()=>document.querySelectorAll('#hin [data-n]').forEach(el=>{const n=+el.dataset.n;if(reduce){el.textContent=fmt(n);return}const t0=performance.now(),f=now=>{const p=Math.min(1,(now-t0)/1500),e=1-Math.pow(1-p,3);el.textContent=fmt(n*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+let twT=0;
+let firstHome=true;
+function typeTag(){const el=$('#tw');if(!el)return;clearTimeout(twT);const full='— Начало великого...';if(reduce){el.textContent=full;return}let i=0;el.textContent='';const step=()=>{el.textContent=full.slice(0,++i);if(i<full.length)twT=setTimeout(step,i<2?300:70+Math.random()*60)};twT=setTimeout(step,firstHome?1900:800);if(bootDone)firstHome=false}
+
+/* ---------- шапка ---------- */
+const tabs=$('#tabs'),ind=$('#ind');let curTab=null;
+const moveInd=a=>{if(!a){ind.style.width='0';return}ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.offsetLeft}px)`;if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollTo({left:Math.max(0,a.offsetLeft-24),behavior:reduce?'auto':'smooth'})};
+const setTab=k=>{curTab=null;tabs.querySelectorAll('a').forEach(a=>{const m=a.dataset.r===k;a.classList.toggle('on',m);if(m){curTab=a;a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current')});moveInd(curTab)};
+addEventListener('resize',()=>moveInd(curTab));
+const counts=()=>{$('#c-f').textContent=FN;$('#c-m').textContent=allC().length};
+const drawUser=()=>{const ua=$('#ua');if(!S.me){ua.innerHTML=`<button class="btn pr sm" data-act="auth" data-m="in">${ic(I.user)}Войти</button>`;$('#thn').textContent='MentozCrack_User';return}const a=ME();
+ ua.innerHTML=`<button class="me" id="meb" aria-haspopup="menu" aria-expanded="false">${avH(S.me,'xs')}<span class="nmx">${esc(S.me)}</span><span class="bal" title="MentosCoins">${fmt(a.bal||0)} MC</span></button><div class="dd" id="udd" role="menu"><div class="hd2">${esc(S.me)}<small>${subLine(S.me)}</small></div>
+ <a href="#u-${encodeURIComponent(S.me)}" role="menuitem">${ic(I.user)}Личный кабинет</a><a href="#u-${encodeURIComponent(S.me)}" data-tab="lib" role="menuitem">${ic(I.layers)}Моя библиотека</a><a href="#profile-edit" role="menuitem">${ic(I.gear)}Настройки</a><a href="#u-${encodeURIComponent(S.me)}" data-tab="wallet" role="menuitem">${ic(I.wallet)}Кошелёк · ${mc(a.bal||0)}</a><button data-act="logout" role="menuitem">${ic(I.out)}Выйти</button></div>`;$('#thn').textContent=S.me};
+const closeDD=()=>document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');const b=d.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});
+
+/* ---------- роутер ---------- */
+const hin=$('#hin'),view=$('#view');let curKey=null,skT=0,pendingTab=null;
+const rbar=()=>{const b=$('#rbar');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')};
+const parse=h=>{if(h.startsWith('c-'))return['c',h.slice(2)];if(h.startsWith('u-')){let n=h.slice(2);try{n=decodeURIComponent(n)}catch(e){}return['u',n]}return[V[h]&&!['c','u','nf'].includes(h)?h:'nf']};
+const skel=k=>k==='grid'?`<div class="mk">${'<div class="sk" style="height:330px;margin:0"></div>'.repeat(6)}</div>`:k==='profile'?'<div class="sk" style="height:320px"></div><div class="sk" style="height:200px"></div>':'<div class="sk" style="height:120px"></div><div class="sk" style="height:420px"></div>';
+const route=soft=>{const h=location.hash.slice(1)||'home',[k,arg]=parse(h),changed=h!==curKey;if(changed){ptab=pendingTab||'over';pendingTab=null;if(draft){draft=null;applySkin((ME()||{}).skin||null)}}curKey=h;closeDD();applyAccent();
+ const v=V[k](arg);hin.innerHTML=v.hero;hero.classList.toggle('compact',!!v.compact);document.title=v.title+(k==='home'?'':' — MentozCrack.cc');
+ setTab({c:'market',u:'',['profile-edit']:''}[k]??(k==='nf'?'':k));if(changed)countUp();
+ const fill=()=>{view.innerHTML=v.body;if(!changed)view.querySelectorAll('.rv').forEach(x=>x.classList.add('in'));else{view.classList.remove('view-in');void view.offsetWidth;view.classList.add('view-in')}if(v.after)v.after();observe()};
+ clearTimeout(skT);if(changed&&!soft&&!reduce&&v.body){view.innerHTML=skel(v.sk);rbar();skT=setTimeout(fill,260)}else fill();
+ if(changed&&!soft)window.scrollTo(0,0)};
+addEventListener('hashchange',()=>route());
+
+/* ---------- аккаунты ---------- */
+const aov=$('#aov');let amode='in';
+const setMode=()=>{const up=amode==='up';aov.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===amode));$('#at').textContent=up?'Регистрация':'Вход в кабинет';$('#asub').textContent=up?`Профиль, кошелёк MentosCoins, библиотека конфигов и свой скин на главной.${MC_CORE.START_BONUS?` Новым аккаунтам — ${MC_CORE.START_BONUS} MC.`:''}`:'Войди, чтобы покупать тарифы и конфиги.';$('#ap2w').hidden=!up;$('#ago').textContent=up?'Создать аккаунт':'Войти';$('#ap').autocomplete=up?'new-password':'current-password'};
+const openAuth=(m,msg)=>{closeDD();amode=m||'in';$('#ae').textContent=msg||'';setMode();openOv(aov);$('#an').focus()};
+aov.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){amode=b.dataset.mode;$('#ae').textContent='';setMode()}});
+const afterAuth=()=>{$('#ap').value='';$('#ap2').value='';applySkin((ME()||{}).skin||null);drawUser();counts()};
+$('#af').addEventListener('submit',async e=>{e.preventDefault();const n=$('#an').value.trim(),p=$('#ap').value,er=$('#ae');er.textContent='';
+ if(amode==='up'&&p!==$('#ap2').value){er.textContent='Пароли не совпадают.';return}const up=amode==='up',btn=$('#ago');btn.disabled=true;
+ await run(up?'register':'login',{name:n,pw:p},{er,icon:up?'gift':'check',ok:()=>{closeOv(aov);afterAuth();if(up)location.hash='#u-'+encodeURIComponent(S.me);else route(true)}});btn.disabled=false});
+const logout=()=>run('logout',{},{icon:'out',ok:()=>{applySkin(null);drawUser();counts();route(true)}});
+const need=msg=>{if(S.me)return false;openAuth('in',msg);return true};
+const refresh=()=>{drawUser();counts();route(true)};
+
+/* ---------- маркет и покупки ---------- */
+const getCfg=id=>{if(need('Войди, чтобы получать конфиги.'))return;const c=cBy(id),a=ME(),p=priceFor(c);if(!c||owned(id))return;
+ const done=()=>run('buycfg',{id},{icon:p?'cart':'check',ok:refresh});
+ if(!p){done();return}if((a.bal||0)<p){toast(`Не хватает ${mc(p-(a.bal||0))} — пополни кошелёк в кабинете`,'wallet');return}
+ confirmD('Купить конфиг?',`«${c.n}» за ${mc(p)}. MentosCoins спишутся с баланса (сейчас ${mc(a.bal)}).`,'Купить',done)};
+let promoCode='',promoPct=0;
+const buyPlan=id=>{if(need('Войди, чтобы купить тариф.'))return;const p=PLANS.find(x=>x.id===id),a=ME(),cost=Math.round(p.price*(100-promoPct)/100);
+ if((a.bal||0)<cost){toast(`Не хватает ${mc(cost-(a.bal||0))} — пополни кошелёк в кабинете`,'wallet');return}
+ confirmD('Оформить подписку?',`Тариф «${p.n}» за ${mc(cost)}${promoPct?` (промокод −${promoPct}%)`:''}. MentosCoins спишутся с баланса.`,'Оплатить',()=>run('buyplan',{id,promo:promoCode},{icon:'crown',ok:()=>{promoCode='';promoPct=0;drawUser();location.hash='#u-'+encodeURIComponent(S.me)}}))};
+const applyCfg=id=>{const c=cBy(id);Object.keys(MODS).forEach(k=>S.mods[k]=c.m.includes(k));save('mods');toast(`Конфиг «${c.n}» применён: включено ${plw(c.m.length,'fn')}`,'bolt');location.hash='#features'};
+/* код конфига: MC1.<base64 JSON> — функции и их настройки, можно скинуть другу или вставить в Presets */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
+const cfgCode=(mods,withSets)=>{const o={m:mods};if(withSets){o.s={};mods.forEach(k=>{if(S.sets[k])o.s[k]=S.sets[k]})}return 'MC1.'+b64e(JSON.stringify(o))};
+const readCode=t=>{try{const s=String(t).trim();if(!s.startsWith('MC1.'))return null;const o=JSON.parse(b64d(s.slice(4)));if(!Array.isArray(o.m))return null;return {m:o.m.filter(k=>MODS[k]),s:o.s&&typeof o.s==='object'?o.s:{}}}catch(e){return null}};
+const importCode=t=>{const o=readCode(t);if(!o||!o.m.length){toast('Код не подходит. Он начинается с MC1.','info');return false}Object.keys(MODS).forEach(k=>S.mods[k]=o.m.includes(k));
+ Object.entries(o.s).forEach(([k,v])=>{if(MODS[k]&&v&&typeof v==='object')S.sets[k]=v});save('mods','sets');toast(`Код применён: включено ${plw(o.m.length,'fn')}`,'bolt');return true};
+const pov2=$('#pubov');let pubCol=0,pubEdit=null;
+const openPub=id=>{if(need('Войди, чтобы публиковать конфиги.'))return;const c=id?cBy(id):null;pubEdit=c&&c.a===S.me?c.id:null;
+ $('#pc').innerHTML=Object.keys(CC).map(k=>`<option value="${k}"${c&&c.cat===k?' selected':''}>${CC[k][0]}</option>`).join('');
+ $('#pmods').innerHTML=MENU.map(cc=>cc.g.map(g=>g[1].map(m=>`<label><input type="checkbox" value="${m[0]}"${c&&c.m.includes(m[0])?' checked':''}>${esc(m[1])}</label>`).join('')).join('')).join('');
+ pubCol=c?Math.max(0,COVERS.findIndex(x=>x[0]===c.c[0]&&x[1]===c.c[1])):0;
+ $('#pcol').innerHTML=COVERS.map((cv,i)=>`<button type="button" data-act="pcol" data-v="${i}" aria-pressed="${i===pubCol}" aria-label="Обложка ${i+1}" style="background:linear-gradient(135deg,${cv[0]},${cv[1]})"></button>`).join('');
+ $('#pn').value=c?c.n:'';$('#pd').value=c?c.d:'';$('#pp').value=c?c.price:0;$('#pnote').value='';$('#pnw').hidden=!pubEdit;$('#pt').textContent=pubEdit?'Обновить конфиг':'Опубликовать конфиг';$('#pgo').textContent=pubEdit?'Сохранить новую версию':'Опубликовать';
+ $('#pube').textContent='';$('#pnc').textContent=$('#pn').value.length+'/40';openOv(pov2);$('#pn').focus()};
+$('#pn').addEventListener('input',()=>{$('#pnc').textContent=$('#pn').value.length+'/40'});
+$('#pubf').addEventListener('submit',async e=>{e.preventDefault();const body={n:$('#pn').value,d:$('#pd').value,cat:$('#pc').value,price:+$('#pp').value||0,m:[...$('#pmods').querySelectorAll('input:checked')].map(x=>x.value),cover:pubCol};
+ if(pubEdit){body.id=pubEdit;body.note=$('#pnote').value}
+ await run(pubEdit?'editcfg':'publish',body,{er:$('#pube'),icon:'upload',ok:r=>{closeOv(pov2);counts();const h='#c-'+r.id;if(location.hash===h)route(true);else location.hash=h}})});
+
+/* ---------- профиль: настройки ---------- */
+let draft=null;
+const drawSkinPrev=()=>{const c=$('#skp');if(!c)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,16,32);const s=draft&&draft.skinCv?draft.skinCv:skinCv;
+ [[8,8,8,8,4,0],[40,8,8,8,4,0],[20,20,8,12,4,8],[44,20,4,12,0,8],[36,52,4,12,12,8],[4,20,4,12,4,20],[20,52,4,12,8,20]].forEach(([sx,sy,w,h,dx,dy])=>g.drawImage(s,sx,sy,w,h,dx,dy,w,h))};
+function initEdit(){const a=ME();draft={avc:a.avc||'blue',banner:a.banner||'b1',accent:a.accent||'blue',avatar:a.avatar||'',skin:a.skin||''};drawSkinPrev();$('#pbc').textContent=($('#pbio').value.length)+'/200';
+ $('#pe').addEventListener('submit',async e=>{e.preventDefault();$('#pee').textContent='';
+  await run('profile',{avc:draft.avc,banner:draft.banner,accent:draft.accent,avatar:draft.avatar,skin:draft.skin,bio:$('#pbio').value,tg:$('#ptg').value,ds:$('#pds').value},{er:$('#pee'),ok:()=>{draft=null;applySkin((ME()||{}).skin||null);drawUser();location.hash='#u-'+encodeURIComponent(S.me)}})});
+ $('#pw').addEventListener('submit',async e=>{e.preventDefault();const er=$('#pwe');er.textContent='';if($('#pw1').value!==$('#pw2').value){er.textContent='Новые пароли не совпадают.';return}
+  await run('passwd',{old:$('#pw0').value,pw:$('#pw1').value},{er,icon:'shield',ok:()=>['#pw0','#pw1','#pw2'].forEach(s=>$(s).value='')})})}
+const readImg=(file,cb)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>cb(img,fr.result);img.onerror=()=>toast('Не удалось прочитать изображение','info');img.src=fr.result};fr.readAsDataURL(file)};
+const onFile=(id,file)=>{if(!file||!draft)return;if(!/^image\//.test(file.type)){toast('Нужен файл изображения','info');return}
+ if(id==='pfile')readImg(file,img=>{const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),s=Math.min(img.width,img.height);g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);draft.avatar=c.toDataURL('image/jpeg',.85);$('#pav').innerHTML=`<span class="av lg"><img src="${draft.avatar}" alt=""></span>`;$('#rmav').hidden=false});
+ else readImg(file,img=>{if(img.width!==64||(img.height!==64&&img.height!==32)){toast('Скин должен быть PNG 64×64 или 64×32','info');return}const c=document.createElement('canvas');c.width=64;c.height=img.height;c.getContext('2d').drawImage(img,0,0);const url=c.toDataURL('image/png');draft.skin=url;applySkin(url);setTimeout(drawSkinPrev,60);toast('Скин применён к 3D-модели — не забудь сохранить','cube')})};
+
+/* ---------- события ---------- */
+document.addEventListener('click',e=>{
+ const meb=e.target.closest('#meb');if(meb){const d=$('#udd'),o=!d.classList.contains('open');closeDD();if(o){d.classList.add('open');meb.setAttribute('aria-expanded','true')}return}
+ if(!e.target.closest('.dd')||e.target.closest('.dd a,.dd [data-act]'))closeDD();
+ const tb=e.target.closest('[data-tab]');if(tb){pendingTab=tb.dataset.tab;if(location.hash===tb.getAttribute('href')){ptab=pendingTab;pendingTab=null;route(true)}}
+ const a=e.target.closest('[data-act]');if(!a)return;const v=a.dataset.v,m=a.dataset.m;
+ const H={
+  auth:()=>openAuth(a.dataset.m),logout,launcher:()=>openOv($('#lov')),dlexe:()=>SITE.launcher?location.assign(SITE.launcher):toast('Ссылка на лаунчер ещё не задана (SITE.launcher в коде)','dl'),tg:()=>SITE.support?window.open(SITE.support,'_blank','noopener'):toast('Ссылка на поддержку ещё не задана (SITE.support в коде)','chat'),pm:()=>toast('Личные сообщения заработают с сервером','chat'),
+  esp:()=>{const k=a.dataset.k;S.esp[k]=S.esp[k]?0:1;save('esp');a.setAttribute('aria-pressed',!!S.esp[k])},
+  cmcat:()=>{cmCat=a.dataset.c;cmQ='';cmOpen=null;const q=$('#cmq');if(q)q.value='';drawCM()},
+  mtog:()=>{S.mods[m]=!modOn(m);save('mods');a.setAttribute('aria-pressed',modOn(m));a.closest('.mr').classList.toggle('on',modOn(m))},
+  mset:()=>{cmOpen=cmOpen===m?null:m;drawCM()},
+  cmall:()=>confirmD('Сбросить меню?','Все функции вернутся к стандартному состоянию, настройки — к значениям по умолчанию.','Сбросить',()=>{S.mods={};S.sets={};save('mods','sets');drawCM();toast('Меню сброшено')}),
+  sopt:()=>{(S.sets[m]=S.sets[m]||{})[a.dataset.i]=+v;save('sets');a.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===a))},
+  schk:()=>{const i=a.dataset.i,cur=[...setVal(m,i)];cur[+v]=cur[+v]?0:1;(S.sets[m]=S.sets[m]||{})[i]=cur;save('sets');a.setAttribute('aria-pressed',!!cur[+v])},
+  sbool:()=>{const i=a.dataset.i;(S.sets[m]=S.sets[m]||{})[i]=setVal(m,i)?0:1;save('sets');a.setAttribute('aria-pressed',!!setVal(m,i))},
+  presave:()=>{const n=$('#prn').value.trim();if(!n){$('#prn').focus();toast('Назови пресет','info');return}S.pre.push({n:n.slice(0,24),mods:Object.keys(MODS).filter(modOn)});save('pre');drawCM();toast('Пресет «'+n+'» сохранён','gear')},
+  preload:()=>{const p=presetsAll()[+a.dataset.j];Object.keys(MODS).forEach(k=>S.mods[k]=p.mods.includes(k));save('mods');toast('Загружен пресет «'+p.n+'»','bolt');cmCat='combat';drawCM()},
+  predel:()=>{S.pre.splice(+a.dataset.i,1);save('pre');drawCM()},
+  abtog:()=>{const i=a.dataset.i,o=S.ab[i]=S.ab[i]||{};o.on=!o.on;save('ab');a.setAttribute('aria-pressed',!!o.on)},
+  altadd:()=>{const n=$('#altn').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(n)){toast('Ник: 3–16 символов, латиница, цифры и _','info');return}S.alts.push(n);save('alts');drawCM()},
+  altuse:()=>toast('Аккаунт «'+S.alts[+a.dataset.i]+'» выбран','pad'),altdel:()=>{S.alts.splice(+a.dataset.i,1);save('alts');drawCM()},
+  refcat:()=>{refCat=v;a.parentElement.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===a));drawRef()},
+  mkcat:()=>{mkCat=v;mkShown=12;a.parentElement.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===a));drawMk()},
+  getcfg:()=>getCfg(a.dataset.c),apply:()=>applyCfg(a.dataset.c),
+  fav:()=>{if(need('Войди, чтобы добавлять в избранное.'))return;run('fav',{id:a.dataset.c},{icon:'heart',ok:()=>route(true)})},
+  share:()=>copy(location.href.split('#')[0]+'#c-'+a.dataset.c,'Ссылка на конфиг скопирована'),
+  delcfg:()=>{const c=cBy(a.dataset.c);confirmD('Удалить конфиг?',`«${c.n}» исчезнет из маркета и из библиотек покупателей. Отменить это нельзя.`,'Удалить',()=>run('delcfg',{id:c.id},{icon:'trash',ok:()=>{counts();location.hash='#market'}}))},
+  editcfg:()=>openPub(a.dataset.c),
+  cfgcode:()=>{const c=cBy(a.dataset.c);copy(cfgCode(c.m),'Код конфига скопирован — вставь его в Presets → «Импорт по коду»')},
+  expmenu:()=>copy(cfgCode(Object.keys(MODS).filter(modOn),1),'Код текущего меню скопирован'),
+  impcode:()=>{const t=$('#impc');if(t&&importCode(t.value)){t.value='';drawCM()}},
+  report:()=>{if(need('Войди, чтобы пожаловаться на конфиг.'))return;confirmD('Пожаловаться на конфиг','Что не так? Модераторы проверят и ответят в поддержке.','Отправить',v=>run('report',{id:a.dataset.c,reason:v},{icon:'shield'}),{ph:'Например: не работает как описано, украден чужой конфиг…',area:1})},
+  delrv:()=>confirmD('Удалить отзыв?','Отзыв пропадёт со страницы конфига.','Удалить',()=>run('delreview',{id:a.dataset.c,i:+a.dataset.i},{icon:'trash',ok:()=>route(true)})),
+  mkmore:()=>{mkShown+=12;drawMk()},
+  closerep:()=>run('closereport',{i:+a.dataset.i},{ok:()=>loadReports()}),
+  grant:()=>{const n=$('#gname').value.trim(),amt=+$('#gamt').value;run('grant',{name:n,amount:amt,note:$('#gnote').value},{icon:'wallet',ok:()=>{drawUser();$('#gamt').value=''}})},
+  setrole:()=>run('setrole',{name:$('#rname').value.trim(),role:$('#rrole').value},{icon:'crown'}),
+  rvstar:()=>{rvStars=+v;a.parentElement.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i<rvStars))},
+  pub:()=>openPub(),pcol:()=>{pubCol=+v;a.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===a))},
+  frommenu:()=>{$('#pmods').querySelectorAll('input').forEach(x=>x.checked=modOn(x.value));toast('Отмечены функции, включённые в меню')},
+  buyplan:()=>buyPlan(a.dataset.p),
+  promo:()=>{const c=$('#promo').value.trim().toUpperCase(),s=$('#promoS');run('promo',{code:c},{quiet:1,ok:r=>{promoCode=c;promoPct=r.pct;s.textContent=`Скидка ${promoPct}% применится к тарифу`;s.style.color='var(--ok)'}}).then(r=>{if(!r){promoCode='';promoPct=0;s.textContent='Такого промокода нет';s.style.color='var(--bad)'}})},
+  topup:()=>{if(need('Войди, чтобы пополнить баланс.'))return;run('topup',{},{icon:'wallet',ok:()=>{drawUser();if(curKey==='u-'+encodeURIComponent(S.me))route(true)}})},
+  ptab:()=>{ptab=v;a.parentElement.querySelectorAll('.chip').forEach(b=>{b.setAttribute('aria-pressed',b===a);b.setAttribute('aria-selected',b===a)});$('#ptb').innerHTML=ptabH(parse(curKey)[1]);observe()},
+  sw:()=>{draft[a.dataset.key]=v;a.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===a));if(a.dataset.key==='accent')applyAccent(v);if(a.dataset.key==='avc'&&!draft.avatar){const g=AVC[v];$('#pav').innerHTML=`<span class="av lg" style="--a1:${g[0]};--a2:${g[1]}">${esc(S.me[0].toUpperCase())}</span>`}},
+  rmav:()=>{draft.avatar='';a.hidden=true;const g=AVC[draft.avc];$('#pav').innerHTML=`<span class="av lg" style="--a1:${g[0]};--a2:${g[1]}">${esc(S.me[0].toUpperCase())}</span>`},
+  rmskin:()=>{draft.skin='';applySkin(null);setTimeout(drawSkinPrev,30)},
+  delacc:()=>confirmD('Удалить аккаунт?',`Аккаунт ${S.me}, кошелёк, библиотека и опубликованные конфиги будут удалены навсегда. Введи пароль, чтобы подтвердить.`,'Удалить',v=>run('delacc',{pw:v},{icon:'trash',ok:()=>{applySkin(null);drawUser();counts();location.hash='#home'}}),{ph:'Пароль',pw:1})};
+ if(H[a.dataset.act]){e.preventDefault();H[a.dataset.act]()}});
+view.addEventListener('input',e=>{const t=e.target,id=t.id;if(id==='cmq'){cmQ=t.value;cmOpen=null;drawCM()}else if(id==='refq'){refQ=t.value;drawRef()}else if(id==='mkq'){mkQ=t.value;drawMk()}else if(id==='pbio')$('#pbc').textContent=t.value.length+'/200';
+ else if(t.dataset.sl){const[mm,i]=t.dataset.sl.split(':'),s=MODS[mm].s[i];(S.sets[mm]=S.sets[mm]||{})[i]=+t.value;t.nextElementSibling.textContent=(+t.value).toFixed(s[4]<1?(s[4]<.1?2:1):0)+' '+s[6];save('sets')}
+ else if(t.dataset.abp){const o=S.ab[t.dataset.abp]=S.ab[t.dataset.abp]||{};o.p=Math.max(1,+t.value||1);save('ab')}});
+view.addEventListener('change',e=>{const id=e.target.id;if(id==='mkp'){mkPrice=e.target.value;mkShown=12;drawMk()}else if(id==='mks'){mkSort=e.target.value;drawMk()}else if(id==='pfile'||id==='sfile'){onFile(id,e.target.files[0]);e.target.value=''}});
+view.addEventListener('submit',e=>{if(e.target.id!=='rvf')return;e.preventDefault();run('review',{id:parse(curKey)[1],stars:rvStars,text:$('#rvt').value},{icon:'star',ok:()=>route(true)})});
+view.addEventListener('pointermove',e=>{const c=e.target.closest('.spot');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
+
+/* ---------- поиск Ctrl+K ---------- */
+const pv=$('#pov'),pq=$('#pq'),plist=$('#plist');let items=[],sel=0;
+const PAGES=[['#home','Главная','home'],['#features','Функции','layers'],['#market','Маркет конфигов','cart'],['#buy','Купить подписку','crown'],['#support','Поддержка','help']];
+const drawPal=()=>{let g='',h='';items.forEach((it,i)=>{if(it.g!==g){g=it.g;h+=`<h5>${g}</h5>`}h+=`<div class="pi${i===sel?' sel':''}" role="option" aria-selected="${i===sel}" data-i="${i}">${it.av||ic(I[it.i])}<span>${esc(it.t)}</span><small>${esc(it.s)}</small></div>`});plist.innerHTML=h||'<div class="empty">Ничего не найдено</div>'};
+const buildPal=()=>{const q=pq.value.trim().toLowerCase(),has=s=>!q||s.toLowerCase().includes(q);
+ const fs=Object.values(MODS).filter(m=>q&&has(m.n+' '+m.d)).slice(0,8).map(m=>({h:'#features',fn:m,t:m.n,s:m.cat.n,i:m.cat.ic,g:'Функции'}));
+ const cs=allC().filter(c=>has(c.n+' '+c.a)).slice(0,q?8:4).map(c=>({h:'#c-'+c.id,t:c.n,s:money(c.price),i:'cube',g:q?'Конфиги':'Популярные конфиги'}));
+ const us=q?[...Object.keys(BU),...Object.keys(S.acc)].filter(n=>has(n)).slice(0,5).map(n=>({h:'#u-'+encodeURIComponent(n),t:n,s:ROLE[uOf(n).role][0],av:avH(n,'xs'),g:'Люди'})):[];
+ items=[...fs,...cs,...us,...PAGES.filter(p=>has(p[1])).map(p=>({h:p[0],t:p[1],s:'',i:p[2],g:'Страницы'}))];sel=0;drawPal()};
+const goPal=it=>{closeOv(pv);if(it.fn){cmCat=it.fn.cat.id;cmOpen=it.fn.id;cmQ=''}if(location.hash===it.h)route(true);else location.hash=it.h};
+const openPal=()=>{closeDD();openOv(pv);pq.value='';buildPal();pq.focus()};
+$('#os').addEventListener('click',openPal);pq.addEventListener('input',buildPal);
+pq.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;drawPal();const el=plist.querySelector('.sel');if(el)el.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&items[sel]){e.preventDefault();goPal(items[sel])}});
+plist.addEventListener('click',e=>{const p=e.target.closest('.pi');if(p)goPal(items[+p.dataset.i])});
+addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''),open=document.querySelector('.ov.open');
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();pv.classList.contains('open')?closeOv(pv):(open&&closeOv(open),openPal());return}
+ if(e.code==='Slash'&&!typing&&!open){e.preventDefault();openPal();return}if(e.key==='Escape'){if(open)closeOv(open);closeDD()}});
+
+/* ---------- загрузка и старт ---------- */
+const boot=$('#boot'),t0=performance.now();let bootDone=false;
+let LOG=[];const mkLog=()=>LOG=['init renderer','loading skin atlas',`modules: Combat ${MENU[0].g.reduce((s,g)=>s+g[1].length,0)}, Visuals ${MENU[2].g.reduce((s,g)=>s+g[1].length,0)}`,API.on?'auth: server online':'auth: demo (no server)',`market: ${allC().length} configs`,'ready'];
+const blog=(i)=>{const b=$('#blog');if(!b)return;b.innerHTML+=`<div><b>[+]</b> ${esc(LOG[i])}</div>`;$('#bbar').style.width=((i+1)/LOG.length*100)+'%'};
+const runBoot=()=>{if(reduce){LOG.forEach((_,i)=>blog(i));endBoot();return}LOG.forEach((_,i)=>setTimeout(()=>blog(i),180+i*190));setTimeout(endBoot,180+LOG.length*190+250)};
+const endBoot=()=>{if(bootDone)return;bootDone=true;boot.classList.add('done');setTimeout(()=>boot.remove(),800);moveInd(curTab);if(curKey==='home'||!curKey)typeTag();else firstHome=false}
+setInterval(()=>{const o=$('#onl');if(o)o.textContent=fmt(1250+Math.round(Math.sin(Date.now()/9e4)*40+Math.random()*12))},4000);
+try{history.scrollRestoration='manual'}catch(e){}
+start3D();initData().then(()=>{mkLog();$('#ademo').hidden=API.on;if(DEMO())$('#fnote').textContent='Демо-режим: сервер не запущен, аккаунты и MentosCoins хранятся только в этом браузере.';applySkin((ME()||{}).skin||null);applyAccent();drawUser();counts();route(true);runBoot()});
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>moveInd(curTab));
+}
+</script>
+</body>
+</html>
