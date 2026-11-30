@@ -648,13 +648,19 @@ function ops(db,ctx){const U=n=>n&&db.users[n]?db.users[n]:err('Нужно во�
   const u=db.users[n];if(u.bal+a<0)err('Баланс не может уйти в минус.');u.bal+=a;addTx(u,a,str(b.note,80)||(a>0?'Начисление от администрации':'Списание администрацией'));return {msg:`${n}: ${a>0?'+':''}${a} MC`}},
  async setrole(me,b){if(!admin(me))err('Только для администраторов.');const n=findUser(db,b.name)||err('Пользователь не найден.');if(!['user','creator','mod','prem'].includes(b.role))err('Неизвестная роль.');
   db.users[n].role=b.role==='user'?'':b.role;return {msg:`${n}: роль обновлена`}}}}
-return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,START_BONUS,AUTHOR_SHARE,TOPUP,seed,view,ops,subOf,priceFor,discount};
+return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,START_BONUS,AUTHOR_SHARE,TOPUP,seed,view,ops,subOf,priceFor,discount,cleanCfg,bump,okImg,str,today,nowStr,isDemoName};
 })();
 </script>
 <script>
 {
 /* Ссылки сайта: впиши свои */
-const SITE={support:'',launcher:''}; // support: 'https://t.me/твой_бот', launcher: '/MentozCrack-Launcher.exe'
+const SITE={
+ support:'',   // ссылка на поддержку, например 'https://t.me/твой_бот'
+ launcher:'',  // ссылка на файл лаунчера
+ admins:['ТВОЙ_НИК'], // ники администраторов (такие же впиши в правила Firestore)
+ authDomain:'mentozcrack.cc', // служебный домен для входа по нику, менять не нужно
+ firebase:{apiKey:"AIzaSyAr5OLchZqhnrQwP_pTTMlsUucwfOVEu7c",authDomain:"mentozcrack.firebaseapp.com",projectId:"mentozcrack",storageBucket:"mentozcrack.firebasestorage.app",messagingSenderId:"914102773089",appId:"1:914102773089:web:9ac5600a3b85b218f35120"}
+};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
@@ -732,15 +738,93 @@ const applyView=v=>{if(!v)return;S.me=v.me;S.acc=v.users||{};S.cfgs=v.configs||[
 const call=async(op,body={})=>{
  if(API.on){let r,j={};try{r=await fetch('api/'+op,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)})}catch(e){throw new Error('Нет связи с сервером. Попробуй ещё раз.')}
   try{j=await r.json()}catch(e){}if(j.view)applyView(j.view);if(!r.ok||j.error)throw new Error(j.error||'Ошибка сервера ('+r.status+')');return j}
+ if(FB.on){let res;try{res=await FBOPS[op](body)}catch(e){throw fbErr(e)}fbSync();return res}
  const bak=JSON.stringify(DB);let res;try{res=await MC_CORE.ops(DB,CTX)[op](S.me,body)}catch(e){DB=JSON.parse(bak);throw e}
  if(!LS.set('db',DB)){DB=JSON.parse(bak);throw new Error('Не удалось сохранить: хранилище браузера недоступно')}applyView(MC_CORE.view(DB,'me' in res?res.me:S.me,CTX));return res};
 let busy=0;
 const run=async(op,body,o={})=>{if(busy)return null;busy=1;try{const r=await call(op,body);if(r.msg&&!o.quiet)toast(r.msg,o.icon);if(o.ok)o.ok(r);return r}catch(e){if(o.er)o.er.textContent=e.message;else toast(e.message,'info');return null}finally{busy=0}};
 const initData=async()=>{try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),2500),r=await fetch('api/state',{credentials:'same-origin',signal:ac.signal,cache:'no-store'});clearTimeout(t);
   const j=await r.json();if(j&&j.app==='mentozcrack'&&j.view){API.on=true;applyView(j.view);return}}catch(e){}
+ if(SITE.firebase&&SITE.firebase.apiKey&&/^https?:$/.test(location.protocol)){try{await initFB();FB.on=true;S.cfgs=[...MC_CORE.seed().configs,...FB.fsCfg];fbSync();return}catch(e){console.error('Firebase не запустился, включаю демо-режим',e)}}
  DB=LS.get('db',null);if(!DB||!DB.users||!Array.isArray(DB.configs))DB=MC_CORE.seed();else MC_CORE.seed().configs.forEach(c=>{if(!DB.configs.some(x=>x.id===c.id))DB.configs.push(c)});
  let me=LS.get('me',null);if(!DB.users[me])me=null;applyView(MC_CORE.view(DB,me,CTX))};
-const DEMO=()=>!API.on;
+/* ---------- Firebase: общие аккаунты без своего сервера (GitHub Pages + Firebase Spark) ---------- */
+const FB={on:false,v:'13.4.0',uid:null,email:null,m:{},users:{},byName:{},tx:[],fsCfg:[],unsubW:null,loaded:{}};
+const fbEmail=n=>String(n).trim().toLowerCase()+'@'+SITE.authDomain;
+const fbErr=e=>{const c=(e&&e.code)||'';const M={'auth/email-already-in-use':'Этот никнейм уже занят.','auth/invalid-credential':'Неверный ник или пароль.','auth/wrong-password':'Неверный пароль.','auth/user-not-found':'Такого аккаунта нет.','auth/invalid-login-credentials':'Неверный ник или пароль.','auth/weak-password':'Пароль — минимум 6 символов.','auth/too-many-requests':'Слишком много попыток. Подожди пару минут.','auth/network-request-failed':'Нет связи с Firebase. Проверь интернет.','auth/requires-recent-login':'Войди заново и повтори.','permission-denied':'Firebase отклонил запрос: не хватает прав или данные не прошли проверку.','unavailable':'Firebase недоступен. Попробуй ещё раз.'};
+ const m=new Error(M[c]||(e&&e.user?e.message:'Ошибка Firebase'+(c?' ('+c+')':'')+'. Попробуй ещё раз.'));if(!M[c]&&!(e&&e.user))console.error(e);return m};
+const fbUserIn=(uid,d)=>{if(!d)return;FB.users[uid]=d;FB.byName[d.name]=uid;const prev=S.acc[d.name]||{};S.acc[d.name]={...prev,role:d.role||'user',joined:d.joined,bio:d.bio,banner:d.banner,avc:d.avc,avatar:d.avatar,tg:d.tg,ds:d.ds}};
+const fbLoadUser=async uid=>{if(!uid||FB.loaded[uid])return;FB.loaded[uid]=1;try{const s=await FB.m.fs.getDoc(FB.m.fs.doc(FB.db,'users',uid));if(s.exists())fbUserIn(uid,s.data())}catch(e){FB.loaded[uid]=0}};
+const fbFindUser=async name=>{const n=String(name).trim().toLowerCase();for(const[uid,u]of Object.entries(FB.users))if(u.nameLower===n)return uid;const{fs}=FB.m,q=await fs.getDocs(fs.query(fs.collection(FB.db,'users'),fs.where('nameLower','==',n),fs.limit(1)));if(q.empty)return null;const d=q.docs[0];fbUserIn(d.id,d.data());return d.id};
+let fbT=0;const fbRedraw=()=>{clearTimeout(fbT);fbT=setTimeout(()=>{S.cfgs=[...MC_CORE.seed().configs,...FB.fsCfg];drawUser();counts();const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName),ov=document.querySelector('.ov.open');if(!typing&&!ov&&curKey&&!/^(profile-edit|features)$/.test(curKey))route(true)},120)};
+const fbMe=()=>{const u=FB.users[FB.uid];return u?u.name:null};
+const fbIsAdmin=()=>!!FB.email&&(SITE.admins||[]).some(n=>fbEmail(n)===FB.email);
+const fbSync=()=>{const me=fbMe();S.me=me;S.staff=fbIsAdmin()||(!!me&&S.acc[me]&&S.acc[me].role==='mod');S.topup=false};
+const initFB=async()=>{const base=`https://www.gstatic.com/firebasejs/${FB.v}/`;const[app,auth,fs]=await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(n=>import(base+n+'.js')));FB.m={app,auth,fs};
+ const a=app.initializeApp(SITE.firebase);FB.auth=auth.getAuth(a);FB.db=fs.getFirestore(a);
+ let ready;const first=new Promise(r=>ready=r);
+ fs.onSnapshot(fs.collection(FB.db,'configs'),q=>{FB.fsCfg=q.docs.map(d=>{const c=d.data();return {...c,id:d.id,local:1,log:(c.log||[]).map(l=>[l.v,l.d,l.t])}});[...new Set(FB.fsCfg.map(c=>c.au))].forEach(fbLoadUser);fbRedraw()},e=>console.error(e));
+ fs.onSnapshot(fs.collection(FB.db,'reviews'),q=>{const rv={};q.docs.forEach(d=>{const r=d.data();(rv[r.cfg]=rv[r.cfg]||[]).push([r.name,r.stars,r.text,r.at,d.id,r.uid])});Object.values(rv).forEach(l=>l.sort((x,y)=>tsOf(x[3])-tsOf(y[3])));S.rv=rv;fbRedraw()},e=>console.error(e));
+ auth.onAuthStateChanged(FB.auth,async u=>{await fbOnUser(u);ready()});
+ await Promise.race([first,new Promise(r=>setTimeout(r,6000))])};
+const fbOnUser=async u=>{const{fs}=FB.m;if(FB.unsubW){FB.unsubW();FB.unsubW=null}FB.uid=u?u.uid:null;FB.email=u?u.email:null;FB.tx=[];
+ if(u){FB.loaded[u.uid]=0;await fbLoadUser(u.uid);if(!fbMe()&&!FB.reg&&u.email&&u.email.endsWith('@'+SITE.authDomain)){const n=u.email.split('@')[0];try{const s=await fs.getDoc(fs.doc(FB.db,'users',u.uid));if(!s.exists()){await fbCreateProfile(u.uid,n)}FB.loaded[u.uid]=0;await fbLoadUser(u.uid)}catch(e){console.error(e)}}const me=fbMe();
+  if(me)FB.unsubW=fs.onSnapshot(fs.doc(FB.db,'wallets',u.uid),s=>{const w=s.data()||{};Object.assign(S.acc[me],{bal:w.bal||0,lib:w.lib||[],fav:w.fav||[],buys:w.buys||0,sales:w.sales||0,earned:w.earned||0,sub:w.sub||null,accent:w.accent||'blue',skin:w.skin||'',tx:FB.tx});applySkin(w.skin||null);applyAccent();fbRedraw()});
+  fbLoadTx()}
+ fbSync();if(!u){applySkin(null);applyAccent()}fbRedraw()};
+const fbLoadTx=async()=>{if(!FB.uid)return;const{fs}=FB.m;try{const q=await fs.getDocs(fs.query(fs.collection(FB.db,'wallets',FB.uid,'tx'),fs.orderBy('at','desc'),fs.limit(50)));FB.tx=q.docs.map(d=>{const t=d.data();return [t.at,t.amt,t.text]});const me=fbMe();if(me&&S.acc[me])S.acc[me].tx=FB.tx;fbRedraw()}catch(e){console.error(e)}};
+const fbW=()=>{const a=ME();if(!a||!FB.uid)throw Object.assign(new Error('Нужно войти в аккаунт.'),{user:1});return a};
+const uerr=m=>{throw Object.assign(new Error(m),{user:1})};
+const fbCreateProfile=async(uid,n)=>{const{fs}=FB.m,bt=fs.writeBatch(FB.db),B=MC_CORE.START_BONUS,u={name:n,nameLower:n.toLowerCase(),joined:MC_CORE.today(),bio:'',banner:'b1',avc:'blue',avatar:'',tg:'',ds:'',role:''};
+ bt.set(fs.doc(FB.db,'users',uid),u);bt.set(fs.doc(FB.db,'wallets',uid),{bal:B,lib:[],fav:[],buys:0,sales:0,earned:0,sub:null,accent:'blue',skin:'',last:'',promo:''});
+ bt.set(fs.doc(fs.collection(FB.db,'wallets',uid,'tx')),{at:Date.now(),amt:B,text:'Бонус за регистрацию'});await bt.commit()};
+const FBOPS={
+ async register(b){const n=MC_CORE.str(b.name,16),p=String(b.pw||'');if(!/^[A-Za-z0-9_]{3,16}$/.test(n))uerr('Никнейм: 3–16 символов — латиница, цифры и _.');if(MC_CORE.isDemoName(n))uerr('Этот никнейм уже занят.');if(p.length<6||p.length>64)uerr('Пароль — от 6 до 64 символов.');
+  const{auth}=FB.m,B=MC_CORE.START_BONUS;FB.reg=1;try{const cr=await auth.createUserWithEmailAndPassword(FB.auth,fbEmail(n),p);await fbCreateProfile(cr.user.uid,n)}finally{FB.reg=0}await fbOnUser(FB.auth.currentUser);return {msg:`Аккаунт создан. Начислено ${B} MentosCoins`}},
+ async login(b){if(!/^[A-Za-z0-9_]{3,16}$/.test(String(b.name||'').trim()))uerr('Такого аккаунта нет. Проверь ник.');await FB.m.auth.signInWithEmailAndPassword(FB.auth,fbEmail(b.name),String(b.pw||''));await fbOnUser(FB.auth.currentUser);return {msg:'С возвращением, '+(fbMe()||'')+'!'}},
+ async logout(){await FB.m.auth.signOut(FB.auth);return {msg:'Ты вышел из аккаунта'}},
+ async passwd(b){const{auth}=FB.m,u=FB.auth.currentUser;if(!u)uerr('Нужно войти в аккаунт.');const p=String(b.pw||'');if(p.length<6||p.length>64)uerr('Новый пароль — от 6 до 64 символов.');
+  try{await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,String(b.old||'')))}catch(e){uerr('Текущий пароль неверный.')}await auth.updatePassword(u,p);return {msg:'Пароль изменён'}},
+ async delacc(b){const{auth,fs}=FB.m,u=FB.auth.currentUser;if(!u)uerr('Нужно войти в аккаунт.');try{await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,String(b.pw||'')))}catch(e){uerr('Неверный пароль.')}
+  const uid=u.uid,del=async q=>{const r=await fs.getDocs(q);for(const d of r.docs)await fs.deleteDoc(d.ref)};
+  await del(fs.query(fs.collection(FB.db,'configs'),fs.where('au','==',uid)));await del(fs.query(fs.collection(FB.db,'reviews'),fs.where('uid','==',uid)));await del(fs.collection(FB.db,'wallets',uid,'tx'));
+  await fs.deleteDoc(fs.doc(FB.db,'wallets',uid));await fs.deleteDoc(fs.doc(FB.db,'users',uid));await auth.deleteUser(u);await fbOnUser(null);return {msg:'Аккаунт удалён'}},
+ async buycfg(b){const a=fbW(),c=cBy(b.id)||uerr('Конфиг не найден.');if(c.au===FB.uid)uerr('Это твой конфиг.');if((a.lib||[]).includes(c.id))uerr('Конфиг уже в библиотеке.');
+  const p=MC_CORE.priceFor(c,a);if(p&&a.bal<p)uerr(`Не хватает ${p-a.bal} MC. Пополни баланс через поддержку.`);const{fs}=FB.m,bt=fs.writeBatch(FB.db),now=Date.now();
+  bt.update(fs.doc(FB.db,'wallets',FB.uid),{bal:fs.increment(-p),lib:fs.arrayUnion(c.id),buys:fs.increment(p?1:0),last:c.id});
+  if(p)bt.set(fs.doc(fs.collection(FB.db,'wallets',FB.uid,'tx')),{at:now,amt:-p,text:'Покупка конфига «'+c.n+'»'});
+  if(c.local){bt.update(fs.doc(FB.db,'configs',c.id),{dl:fs.increment(1)});if(p&&c.au){const g=Math.round(p*MC_CORE.AUTHOR_SHARE);bt.update(fs.doc(FB.db,'wallets',c.au),{bal:fs.increment(g),sales:fs.increment(1),earned:fs.increment(g)});bt.set(fs.doc(fs.collection(FB.db,'wallets',c.au,'tx')),{at:now,amt:g,text:'Продажа «'+c.n+'» → '+S.me})}}
+  await bt.commit();fbLoadTx();return {msg:p?`Куплено: ${c.n}. Списано ${p} MC`:`${c.n} добавлен в библиотеку`}},
+ async promo(b){const c=MC_CORE.str(b.code,16).toUpperCase();if(!PROMO[c])uerr('Такого промокода нет');return {pct:PROMO[c]}},
+ async buyplan(b){const a=fbW(),p=PLANS.find(x=>x.id===b.id)||uerr('Нет такого тарифа.'),code=MC_CORE.str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=MC_CORE.subOf(a);
+  if(s&&!s.until)uerr('У тебя уже подписка навсегда.');if(a.bal<cost)uerr(`Не хватает ${cost-a.bal} MC. Пополни баланс через поддержку.`);const base=s&&s.until?s.until:Date.now(),{fs}=FB.m,bt=fs.writeBatch(FB.db);
+  bt.update(fs.doc(FB.db,'wallets',FB.uid),{bal:fs.increment(-cost),buys:fs.increment(1),sub:p.days?{plan:p.id,until:base+p.days*864e5}:{plan:'life',until:0},promo:pct?code:''});
+  bt.set(fs.doc(fs.collection(FB.db,'wallets',FB.uid,'tx')),{at:Date.now(),amt:-cost,text:'Тариф «'+p.n+'»'+(pct?` (промокод −${pct}%)`:'')});await bt.commit();fbLoadTx();return {msg:`Подписка «${p.n}» активна`}},
+ async publish(b){fbW();if(FB.fsCfg.filter(c=>c.au===FB.uid).length>=30)uerr('Максимум 30 конфигов на автора.');const v=MC_CORE.cleanCfg(b),t=MC_CORE.today(),{fs}=FB.m;
+  const r=await fs.addDoc(fs.collection(FB.db,'configs'),{...v,c:[...v.c],a:S.me,au:FB.uid,rt:0,vt:0,dl:0,v:'1.0',up:t,log:[{v:'1.0',d:t,t:'Публикация'}]});return {id:r.id,msg:'Конфиг опубликован в маркете'}},
+ async editcfg(b){fbW();const c=cBy(b.id)||uerr('Конфиг не найден.');if(c.au!==FB.uid)uerr('Менять можно только свои конфиги.');const v=MC_CORE.cleanCfg(b),nv=MC_CORE.bump(c.v),t=MC_CORE.today(),{fs}=FB.m,
+  log=[{v:nv,d:t,t:MC_CORE.str(b.note,140)||'Обновление'},...(c.log||[])].slice(0,30);await fs.updateDoc(fs.doc(FB.db,'configs',c.id),{...v,c:[...v.c],v:nv,up:t,log});return {id:c.id,msg:`Конфиг обновлён до v${nv}`}},
+ async delcfg(b){fbW();const c=cBy(b.id)||uerr('Конфиг не найден.');if(!c.local)uerr('Встроенные конфиги удалить нельзя.');if(c.au!==FB.uid&&!S.staff)uerr('Удалять можно только свои конфиги.');await FB.m.fs.deleteDoc(FB.m.fs.doc(FB.db,'configs',c.id));return {msg:'Конфиг удалён'}},
+ async review(b){const a=fbW(),c=cBy(b.id)||uerr('Конфиг не найден.'),t=MC_CORE.str(b.text,400),st=Math.round(+b.stars);if(c.au===FB.uid)uerr('Нельзя оценивать свой конфиг.');if(!(a.lib||[]).includes(c.id))uerr('Отзыв можно оставить после получения конфига.');
+  if(rvOf(c.id).some(r=>r[5]===FB.uid))uerr('Ты уже оставил отзыв.');if(!(st>=1&&st<=5))uerr('Поставь оценку от 1 до 5.');if(t.length<3)uerr('Напиши пару слов.');
+  await FB.m.fs.setDoc(FB.m.fs.doc(FB.db,'reviews',c.id+'_'+FB.uid),{cfg:c.id,uid:FB.uid,name:S.me,stars:st,text:t,at:MC_CORE.nowStr()});return {msg:'Спасибо за отзыв!'}},
+ async delreview(b){fbW();const r=(S.rv[b.id]||[])[+b.i]||uerr('Отзыв не найден.');if(r[5]!==FB.uid&&!S.staff)uerr('Нельзя удалить чужой отзыв.');await FB.m.fs.deleteDoc(FB.m.fs.doc(FB.db,'reviews',r[4]));return {msg:'Отзыв удалён'}},
+ async fav(b){const a=fbW(),has=(a.fav||[]).includes(b.id),{fs}=FB.m;await fs.updateDoc(fs.doc(FB.db,'wallets',FB.uid),{fav:has?fs.arrayRemove(b.id):fs.arrayUnion(b.id)});return {msg:has?'Убрано из избранного':'Добавлено в избранное'}},
+ async profile(b){fbW();const tg=MC_CORE.str(b.tg,32).replace(/^@/,''),ds=MC_CORE.str(b.ds,32);if(tg&&!/^[A-Za-z0-9_]{4,32}$/.test(tg))uerr('Telegram: 4–32 символа — латиница, цифры и _.');
+  if(!MC_CORE.okImg(b.avatar,300000))uerr('Аватар не подходит: нужна картинка до ~200 КБ.');if(!MC_CORE.okImg(b.skin,60000,1))uerr('Скин должен быть PNG 64×64 или 64×32.');
+  const{fs}=FB.m,bt=fs.writeBatch(FB.db),u={avc:AVC[b.avc]?b.avc:'blue',banner:BAN[b.banner]?b.banner:'b1',avatar:b.avatar||'',bio:MC_CORE.str(b.bio,200),tg,ds};
+  bt.update(fs.doc(FB.db,'users',FB.uid),u);bt.update(fs.doc(FB.db,'wallets',FB.uid),{accent:ACCS[b.accent]?b.accent:'blue',skin:b.skin||''});await bt.commit();fbUserIn(FB.uid,{...FB.users[FB.uid],...u});return {msg:'Настройки сохранены'}},
+ async topup(){uerr('Пополнение MentosCoins — через поддержку: напиши нам, и администратор начислит монеты.')},
+ async report(b){fbW();const c=cBy(b.id)||uerr('Конфиг не найден.'),r=MC_CORE.str(b.reason,300);if(r.length<5)uerr('Опиши проблему чуть подробнее.');
+  await FB.m.fs.addDoc(FB.m.fs.collection(FB.db,'reports'),{id:c.id,n:c.n,by:S.me,uid:FB.uid,reason:r,at:MC_CORE.nowStr(),done:false});return {msg:'Жалоба отправлена модераторам'}},
+ async reports(){if(!S.staff)uerr('Только для модераторов.');const{fs}=FB.m,q=await fs.getDocs(fs.query(fs.collection(FB.db,'reports'),fs.where('done','==',false),fs.limit(100)));return {reports:q.docs.map(d=>({...d.data(),i:d.id}))}},
+ async closereport(b){if(!S.staff)uerr('Только для модераторов.');await FB.m.fs.updateDoc(FB.m.fs.doc(FB.db,'reports',String(b.i)),{done:true});return {msg:'Жалоба закрыта'}},
+ async grant(b){if(!fbIsAdmin())uerr('Только для администраторов (SITE.admins).');const uid=await fbFindUser(b.name)||uerr('Пользователь не найден.'),a=Math.round(+b.amount);if(!a||Math.abs(a)>1e6)uerr('Сумма от −1 000 000 до 1 000 000.');
+  const{fs}=FB.m,bt=fs.writeBatch(FB.db);bt.update(fs.doc(FB.db,'wallets',uid),{bal:fs.increment(a)});bt.set(fs.doc(fs.collection(FB.db,'wallets',uid,'tx')),{at:Date.now(),amt:a,text:MC_CORE.str(b.note,80)||(a>0?'Начисление от администрации':'Списание администрацией')});
+  try{await bt.commit()}catch(e){if(e.code==='permission-denied')uerr('Не прошло: баланс не может уйти в минус.');throw e}if(uid===FB.uid)fbLoadTx();return {msg:`${FB.users[uid].name}: ${a>0?'+':''}${a} MC`}},
+ async setrole(b){if(!fbIsAdmin())uerr('Только для администраторов (SITE.admins).');if(!['user','creator','mod','prem'].includes(b.role))uerr('Неизвестная роль.');const uid=await fbFindUser(b.name)||uerr('Пользователь не найден.');
+  await FB.m.fs.updateDoc(FB.m.fs.doc(FB.db,'users',uid),{role:b.role==='user'?'':b.role});fbUserIn(uid,{...FB.users[uid],role:b.role==='user'?'':b.role});return {msg:`${FB.users[uid].name}: роль обновлена`}}};
+const DEMO=()=>!API.on&&!FB.on;
 const ME=()=>S.me?S.acc[S.me]:null;
 const modOn=id=>id in S.mods?!!S.mods[id]:MODS[id].on;
 const setVal=(id,i)=>{const v=(S.sets[id]||{})[i];return v===undefined?MODS[id].s[i][MODS[id].s[i][1]==='s'?5:3]:v};
@@ -1103,6 +1187,7 @@ const rbar=()=>{const b=$('#rbar');b.classList.remove('go');void b.offsetWidth;b
 const parse=h=>{if(h.startsWith('c-'))return['c',h.slice(2)];if(h.startsWith('u-')){let n=h.slice(2);try{n=decodeURIComponent(n)}catch(e){}return['u',n]}return[V[h]&&!['c','u','nf'].includes(h)?h:'nf']};
 const skel=k=>k==='grid'?`<div class="mk">${'<div class="sk" style="height:330px;margin:0"></div>'.repeat(6)}</div>`:k==='profile'?'<div class="sk" style="height:320px"></div><div class="sk" style="height:200px"></div>':'<div class="sk" style="height:120px"></div><div class="sk" style="height:420px"></div>';
 const route=soft=>{const h=location.hash.slice(1)||'home',[k,arg]=parse(h),changed=h!==curKey;if(changed){ptab=pendingTab||'over';pendingTab=null;if(draft){draft=null;applySkin((ME()||{}).skin||null)}}curKey=h;closeDD();applyAccent();
+ if(k==='u'&&FB.on&&!isUser(arg)&&!route.w){route.w=1;fbFindUser(arg).then(()=>{route.w=0;if(parse(curKey)[1]===arg)route(true)},()=>{route.w=0})}
  const v=V[k](arg);hin.innerHTML=v.hero;hero.classList.toggle('compact',!!v.compact);document.title=v.title+(k==='home'?'':' — MentozCrack.cc');
  setTab({c:'market',u:'',['profile-edit']:''}[k]??(k==='nf'?'':k));if(changed)countUp();
  const fill=()=>{view.innerHTML=v.body;if(!changed)view.querySelectorAll('.rv').forEach(x=>x.classList.add('in'));else{view.classList.remove('view-in');void view.offsetWidth;view.classList.add('view-in')}if(v.after)v.after();observe()};
@@ -1243,13 +1328,13 @@ addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test((docume
 
 /* ---------- загрузка и старт ---------- */
 const boot=$('#boot'),t0=performance.now();let bootDone=false;
-let LOG=[];const mkLog=()=>LOG=['init renderer','loading skin atlas',`modules: Combat ${MENU[0].g.reduce((s,g)=>s+g[1].length,0)}, Visuals ${MENU[2].g.reduce((s,g)=>s+g[1].length,0)}`,API.on?'auth: server online':'auth: demo (no server)',`market: ${allC().length} configs`,'ready'];
+let LOG=[];const mkLog=()=>LOG=['init renderer','loading skin atlas',`modules: Combat ${MENU[0].g.reduce((s,g)=>s+g[1].length,0)}, Visuals ${MENU[2].g.reduce((s,g)=>s+g[1].length,0)}`,API.on?'auth: server online':FB.on?'auth: firebase online':'auth: demo (no server)',`market: ${allC().length} configs`,'ready'];
 const blog=(i)=>{const b=$('#blog');if(!b)return;b.innerHTML+=`<div><b>[+]</b> ${esc(LOG[i])}</div>`;$('#bbar').style.width=((i+1)/LOG.length*100)+'%'};
 const runBoot=()=>{if(reduce){LOG.forEach((_,i)=>blog(i));endBoot();return}LOG.forEach((_,i)=>setTimeout(()=>blog(i),180+i*190));setTimeout(endBoot,180+LOG.length*190+250)};
 const endBoot=()=>{if(bootDone)return;bootDone=true;boot.classList.add('done');setTimeout(()=>boot.remove(),800);moveInd(curTab);if(curKey==='home'||!curKey)typeTag();else firstHome=false}
 setInterval(()=>{const o=$('#onl');if(o)o.textContent=fmt(1250+Math.round(Math.sin(Date.now()/9e4)*40+Math.random()*12))},4000);
 try{history.scrollRestoration='manual'}catch(e){}
-start3D();initData().then(()=>{mkLog();$('#ademo').hidden=API.on;if(DEMO())$('#fnote').textContent='Демо-режим: сервер не запущен, аккаунты и MentosCoins хранятся только в этом браузере.';applySkin((ME()||{}).skin||null);applyAccent();drawUser();counts();route(true);runBoot()});
+start3D();initData().then(()=>{mkLog();$('#ademo').hidden=!DEMO();if(DEMO())$('#fnote').textContent='Демо-режим: сервер не запущен, аккаунты и MentosCoins хранятся только в этом браузере.';applySkin((ME()||{}).skin||null);applyAccent();drawUser();counts();route(true);runBoot()});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>moveInd(curTab));
 }
 </script>
