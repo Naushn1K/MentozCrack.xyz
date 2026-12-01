@@ -396,14 +396,12 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
   <a class="logo" href="#home" aria-label="MentozCrack.cc, на главную"><svg><use href="#lg"/></svg><span class="nm">MentozCrack<i>.cc</i></span></a>
   <nav class="tabs" id="tabs" aria-label="Разделы сайта"><span class="ind" id="ind"></span>
     <a href="#home" data-r="home">Главная</a>
-    <a href="#features" data-r="features">Функции<b id="c-f"></b></a>
     <a href="#market" data-r="market">Маркет конфигов<b id="c-m"></b></a>
-    <a href="#buy" data-r="buy">Купить</a>
+    <a href="#clients" data-r="clients">Клиенты</a>
     <a href="#support" data-r="support">Поддержка</a>
   </nav>
   <span class="sp"></span>
   <button class="ib" id="os" aria-label="Поиск (Ctrl K)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-  <button class="btn sm" data-act="launcher" aria-label="Скачать лаунчер"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="dl-t">Скачать лаунчер</span></button>
   <div class="hw" id="ua"></div>
 </div></header>
 
@@ -428,7 +426,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 
 <footer><div class="wrap">
   <span class="logo"><svg><use href="#lg"/></svg>MentozCrack<i>.cc</i></span>
-  <span class="note" id="fnote">Цены указаны в MentosCoins (MC) — внутренней валюте сайта.</span>
+  <span class="note" id="fnote"></span>
   <span>© 2026 MentozCrack · Не связан с Mojang Studios и Microsoft</span>
 </div></footer>
 
@@ -455,9 +453,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
   <div class="act"><button type="button" class="btn" data-close>Отмена</button><button type="button" class="btn pr" id="cyes">Да</button></div>
 </div></div>
 
-<div class="ov" id="lov" role="dialog" aria-modal="true" aria-labelledby="lt"><div class="dlg">
-  <h3 id="lt">Лаунчер MentozCrack</h3><p class="sub">Один файл: сам скачает нужную версию, обновит клиент и подтянет конфиги из твоей библиотеки.</p>
-  <div class="kv box" style="padding:6px 18px;margin-bottom:16px"><div><span>Система</span><b>Windows 10/11 x64</b></div><div><span>Java</span><b>17 и новее</b></div><div><span>Память</span><b>от 4 ГБ ОЗУ</b></div><div><span>Размер</span><b>≈ 48 МБ</b></div></div>
   <div class="act"><button type="button" class="btn" data-close>Закрыть</button><button type="button" class="btn pr" data-act="dlexe"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Скачать .exe</button></div>
 </div></div>
 
@@ -466,7 +461,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
   <div class="form">
     <div class="fl"><label for="pn">Название<span id="pnc">0/40</span></label><input class="inp" id="pn" maxlength="40"></div>
     <div class="fl"><label for="pd">Описание</label><textarea class="inp" id="pd" rows="3" maxlength="500" placeholder="Для чего конфиг, как играть с ним, на что обратить внимание"></textarea></div>
-    <div class="two"><div class="fl"><label for="pc">Категория</label><select class="inp" id="pc" style="width:100%"></select></div><div class="fl"><label for="pp">Цена, MC</label><input class="inp" id="pp" type="number" min="0" max="9999" step="1" value="0" inputmode="numeric"><small>0 — бесплатно. Автор получает 80% с каждой продажи</small></div></div>
+    <div class="two"><div class="fl"><label for="pc">Категория</label><select class="inp" id="pc" style="width:100%"></select></div><div class="fl" id="ppw"><label for="pp">Цена, MC</label><input class="inp" id="pp" type="number" min="0" max="9999" step="1" value="0" inputmode="numeric"><small>0 — бесплатно. Автор получает 80% с каждой продажи</small></div></div>
     <div class="fl" id="pnw" hidden><label for="pnote">Что изменилось</label><input class="inp" id="pnote" maxlength="140" placeholder="Например: мягче Aim Assist, добавил Backtrack"></div>
     <div class="fl"><label>Функции в конфиге<button type="button" class="btn sm" data-act="frommenu" style="height:32px">Взять из меню</button></label><div class="mods-pick" id="pmods"></div></div>
     <div class="fl"><label>Обложка</label><div class="swc" id="pcol"></div></div>
@@ -588,13 +583,14 @@ const seed=()=>({v:1,users:{},configs:CF.map(c=>({...clone(c),log:[[c.v,c.up,'Т
 const subOf=u=>u&&u.sub&&(!u.sub.until||u.sub.until>Date.now())?u.sub:null;
 const roleOf=(n,u,ctx)=>{if(!n)return 'user';if(BU[n])return BU[n].role;if((ctx.admins||[]).includes(n.toLowerCase()))return 'dev';if(u&&u.role)return u.role;const s=subOf(u);return s&&s.plan==='life'?'prem':'user'};
 const discount=u=>{const s=subOf(u);return s&&(s.plan==='m3'||s.plan==='life')?10:0};
-const priceFor=(c,u)=>c.price?Math.round(c.price*(100-discount(u))/100):0;
+const SALES=false; // false — покупки и тарифы выключены, все конфиги бесплатные (то же значение SALES_ON в firestore.rules)
+const priceFor=(c,u)=>SALES&&c.price?Math.round(c.price*(100-discount(u))/100):0;
 const addTx=(u,amt,text)=>{(u.tx=u.tx||[]).unshift([Date.now(),amt,text]);if(u.tx.length>100)u.tx.length=100};
 const findUser=(db,n)=>Object.keys(db.users).find(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());
 const isDemoName=n=>Object.keys(BU).some(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());
 const cfgOf=(db,id)=>db.configs.find(c=>c.id===id)||err('Конфиг не найден.');
 const bump=v=>{const[a,b=0]=String(v).split('.').map(Number);return (a||1)+'.'+((b||0)+1)};
-const cleanCfg=b=>{const n=str(b.n,40),d=str(b.d,1000),price=Math.round(+b.price||0),m=[...new Set((Array.isArray(b.m)?b.m:[]).filter(x=>MOD_IDS.includes(x)))];
+const cleanCfg=b=>{const n=str(b.n,40),d=str(b.d,1000),price=SALES?Math.round(+b.price||0):0,m=[...new Set((Array.isArray(b.m)?b.m:[]).filter(x=>MOD_IDS.includes(x)))];
  if(n.length<3)err('Название — минимум 3 символа.');if(d.length<10)err('Описание — минимум 10 символов.');if(!CC[b.cat])err('Выбери категорию.');
  if(!(price>=0&&price<=MAX_PRICE))err(`Цена — от 0 до ${MAX_PRICE} MC.`);if(!m.length)err('Отметь хотя бы одну функцию.');
  return {n,d,cat:b.cat,price,m,c:COVERS[+b.cover]||COVERS[0]}};
@@ -608,7 +604,7 @@ function ops(db,ctx){const U=n=>n&&db.users[n]?db.users[n]:err('Нужно во�
  async register(me,b){const n=str(b.name,16),p=String(b.pw||'');if(!/^[A-Za-z0-9_]{3,16}$/.test(n))err('Никнейм: 3–16 символов — латиница, цифры и _.');
   if(findUser(db,n)||isDemoName(n))err('Этот никнейм уже занят.');if(p.length<6||p.length>64)err('Пароль — от 6 до 64 символов.');
   const salt=ctx.salt();db.users[n]={salt,hash:await ctx.hash(p,salt),joined:today(),bal:0,lib:[],fav:[],buys:0,sales:0,earned:0,bio:'',banner:'b1',avc:'blue',accent:'blue',avatar:'',skin:'',tg:'',ds:'',tx:[]};
-  if(START_BONUS){db.users[n].bal=START_BONUS;addTx(db.users[n],START_BONUS,'Бонус за регистрацию')}return {me:n,msg:`Аккаунт создан${START_BONUS?`. Начислено ${START_BONUS} MentosCoins`:''}`}},
+  if(START_BONUS){db.users[n].bal=START_BONUS;addTx(db.users[n],START_BONUS,'Бонус за регистрацию')}return {me:n,msg:`Аккаунт создан${SALES&&START_BONUS?`. Начислено ${START_BONUS} MentosCoins`:''}`}},
  async login(me,b){const n=findUser(db,b.name);if(!n)err(isDemoName(b.name)?'Это демо-профиль сайта. Зарегистрируй свой — это пара секунд.':'Такого аккаунта нет. Проверь ник или зарегистрируйся.');
   if(!await pw(db.users[n],b.pw))err('Неверный пароль.');return {me:n,msg:'С возвращением, '+n+'!'}},
  async logout(){return {me:null,msg:'Ты вышел из аккаунта'}},
@@ -621,7 +617,7 @@ function ops(db,ctx){const U=n=>n&&db.users[n]?db.users[n]:err('Нужно во�
   if(p){u.bal-=p;u.buys=(u.buys||0)+1;addTx(u,-p,'Покупка конфига «'+c.n+'»');const au=db.users[c.a];if(au){const g=Math.round(p*AUTHOR_SHARE);au.bal+=g;au.earned=(au.earned||0)+g;au.sales=(au.sales||0)+1;addTx(au,g,'Продажа «'+c.n+'» → '+me)}}
   return {msg:p?`Куплено: ${c.n}. Списано ${p} MC`:`${c.n} добавлен в библиотеку`}},
  async promo(me,b){const c=str(b.code,16).toUpperCase();if(!PROMO[c])err('Такого промокода нет');return {pct:PROMO[c]}},
- async buyplan(me,b){const u=U(me),p=PLANS.find(x=>x.id===b.id)||err('Нет такого тарифа.'),code=str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=subOf(u);
+ async buyplan(me,b){if(!SALES)err('Покупки сейчас отключены.');const u=U(me),p=PLANS.find(x=>x.id===b.id)||err('Нет такого тарифа.'),code=str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=subOf(u);
   if(s&&!s.until)err('У тебя уже подписка навсегда.');if(u.bal<cost)err(`Не хватает ${cost-u.bal} MC. Пополни баланс в кабинете.`);
   const base=s&&s.until?s.until:Date.now();u.bal-=cost;u.buys=(u.buys||0)+1;u.sub=p.days?{plan:p.id,until:base+p.days*864e5}:{plan:'life',until:0};
   addTx(u,-cost,'Тариф «'+p.n+'»'+(pct?` (промокод −${pct}%)`:''));return {msg:`Подписка «${p.n}» активна`}},
@@ -648,7 +644,7 @@ function ops(db,ctx){const U=n=>n&&db.users[n]?db.users[n]:err('Нужно во�
   const u=db.users[n];if(u.bal+a<0)err('Баланс не может уйти в минус.');u.bal+=a;addTx(u,a,str(b.note,80)||(a>0?'Начисление от администрации':'Списание администрацией'));return {msg:`${n}: ${a>0?'+':''}${a} MC`}},
  async setrole(me,b){if(!admin(me))err('Только для администраторов.');const n=findUser(db,b.name)||err('Пользователь не найден.');if(!['user','creator','mod','prem'].includes(b.role))err('Неизвестная роль.');
   db.users[n].role=b.role==='user'?'':b.role;return {msg:`${n}: роль обновлена`}}}}
-return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,START_BONUS,AUTHOR_SHARE,TOPUP,seed,view,ops,subOf,priceFor,discount,cleanCfg,bump,okImg,str,today,nowStr,isDemoName};
+return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,START_BONUS,AUTHOR_SHARE,TOPUP,SALES,seed,view,ops,subOf,priceFor,discount,cleanCfg,bump,okImg,str,today,nowStr,isDemoName};
 })();
 </script>
 <script>
@@ -656,8 +652,12 @@ return {MENU,CC,BAN,AVC,ACCS,BU,CF,RVS,COVERS,PLANS,PROMO,FN,MOD_IDS,MAX_PRICE,S
 /* Ссылки сайта: впиши свои */
 const SITE={
  support:'',   // ссылка на поддержку, например 'https://t.me/твой_бот'
- launcher:'',  // ссылка на файл лаунчера
- admins:['fallen9'], // ники администраторов (такие же впиши в правила Firestore)
+ // Клиенты для скачивания (вкладка «Клиенты»). url — прямая ссылка на файл.
+ // Для GitHub Releases: https://github.com/НИК/РЕПОЗИТОРИЙ/releases/latest/download/ИМЯ_ФАЙЛА.zip
+ clients:[
+  {n:'MentozCrack',v:'2.4.1',size:'819 МБ',url:'https://github.com/Naushn1K/MentozCrack.xyz/releases/latest/download/MentozCrack.zip',d:'Полная сборка клиента. Распакуй архив в любую папку и запусти.'}
+ ],
+ admins:['fallen9','MentozDev'], // ники администраторов (такие же впиши в правила Firestore)
  authDomain:'mentozcrack.cc', // служебный домен для входа по нику, менять не нужно
  firebase:{apiKey:"AIzaSyAr5OLchZqhnrQwP_pTTMlsUucwfOVEu7c",authDomain:"mentozcrack.firebaseapp.com",projectId:"mentozcrack",storageBucket:"mentozcrack.firebasestorage.app",messagingSenderId:"914102773089",appId:"1:914102773089:web:9ac5600a3b85b218f35120"}
 };
@@ -716,13 +716,12 @@ const MANAGER=[['presets','Presets','gear'],['autobuy','Auto Buy','bag'],['accou
 /* ---------- маркет, люди, тарифы (примеры) ---------- */
 const ROLE={dev:['Разработчик','r-dev'],mod:['Модератор','r-mod'],creator:['Автор конфигов','r-creator'],prem:['Premium','r-prem'],user:['Пользователь','r-user']};
 const FAQ=[
- ['Как установить клиент?','Скачай лаунчер, войди в аккаунт MentozCrack и нажми «Играть». Лаунчер сам скачает нужную версию и обновит клиент.'],
+ ['Как скачать клиент?','Зарегистрируйся или войди на сайте, открой вкладку «Клиенты» и нажми «Скачать». Распакуй архив в любую папку и запусти клиент.'],
  ['Какие системные требования?','Windows 10 или 11 x64, Java 17 и новее, от 4 ГБ оперативной памяти, видеокарта с поддержкой OpenGL 3.3.'],
- ['Как поставить конфиг из маркета?','Получи или купи конфиг, затем открой в меню раздел Presets и выбери его в блоке «Из маркета». На сайте то же самое работает во вкладке «Функции».'],
- ['Чем отличаются тарифы?','Функции везде одинаковые. Тарифы отличаются сроком, приоритетом поддержки, скидкой в маркете и ранним доступом к бета-версиям.'],
- ['Можно продавать свои конфиги?','Да: опубликуй конфиг в маркете и укажи цену. Модераторы проверяют, что конфиг работает и описан честно.'],
- ['Что такое MentosCoins?','Внутренняя валюта сайта (MC). Ими оплачиваются тарифы и конфиги в маркете, а авторы конфигов получают 80% с каждой продажи. Пополнить баланс можно через поддержку.'],
- ['Что такое демо-режим?','Если сайт открыт без сервера, аккаунты, MentosCoins и маркет хранятся только в твоём браузере. С запущенным server.js всё общее для всех пользователей.']];
+ ['Как поставить конфиг из маркета?','Добавь конфиг в библиотеку на его странице, затем открой в меню раздел Presets и выбери его в блоке «Из маркета». Ещё можно скопировать код конфига и вставить его в «Импорт по коду».'],
+ ['Сколько стоят конфиги?','Сейчас все конфиги в маркете бесплатные: добавляй в библиотеку сколько хочешь.'],
+ ['Можно выложить свой конфиг?','Да: нажми «Опубликовать конфиг» в маркете. Модераторы проверяют, что конфиг работает и описан честно.'],
+ ['Что такое демо-режим?','Если сайт не подключён к базе, аккаунты и конфиги хранятся только в твоём браузере. В обычном режиме всё общее для всех пользователей.']];
 const AUTOBUY=[['Незеритовый слиток',2500],['Тотем бессмертия',1800],['Зачарованное золотое яблоко',3200],['Эндер-жемчуг',120],['Алмаз',90]];
 
 /* ---------- данные: сервер (server.js), а без него — демо в этом браузере ---------- */
@@ -780,7 +779,7 @@ const fbCreateProfile=async(uid,n)=>{const{fs}=FB.m,bt=fs.writeBatch(FB.db),B=MC
  bt.set(fs.doc(fs.collection(FB.db,'wallets',uid,'tx')),{at:Date.now(),amt:B,text:'Бонус за регистрацию'});await bt.commit()};
 const FBOPS={
  async register(b){const n=MC_CORE.str(b.name,16),p=String(b.pw||'');if(!/^[A-Za-z0-9_]{3,16}$/.test(n))uerr('Никнейм: 3–16 символов — латиница, цифры и _.');if(MC_CORE.isDemoName(n))uerr('Этот никнейм уже занят.');if(p.length<6||p.length>64)uerr('Пароль — от 6 до 64 символов.');
-  const{auth}=FB.m,B=MC_CORE.START_BONUS;FB.reg=1;try{const cr=await auth.createUserWithEmailAndPassword(FB.auth,fbEmail(n),p);await fbCreateProfile(cr.user.uid,n)}finally{FB.reg=0}await fbOnUser(FB.auth.currentUser);return {msg:`Аккаунт создан. Начислено ${B} MentosCoins`}},
+  const{auth}=FB.m,B=MC_CORE.START_BONUS;FB.reg=1;try{const cr=await auth.createUserWithEmailAndPassword(FB.auth,fbEmail(n),p);await fbCreateProfile(cr.user.uid,n)}finally{FB.reg=0}await fbOnUser(FB.auth.currentUser);return {msg:MC_CORE.SALES?`Аккаунт создан. Начислено ${B} MentosCoins`:'Аккаунт создан. Добро пожаловать!'}},
  async login(b){if(!/^[A-Za-z0-9_]{3,16}$/.test(String(b.name||'').trim()))uerr('Такого аккаунта нет. Проверь ник.');await FB.m.auth.signInWithEmailAndPassword(FB.auth,fbEmail(b.name),String(b.pw||''));await fbOnUser(FB.auth.currentUser);return {msg:'С возвращением, '+(fbMe()||'')+'!'}},
  async logout(){await FB.m.auth.signOut(FB.auth);return {msg:'Ты вышел из аккаунта'}},
  async passwd(b){const{auth}=FB.m,u=FB.auth.currentUser;if(!u)uerr('Нужно войти в аккаунт.');const p=String(b.pw||'');if(p.length<6||p.length>64)uerr('Новый пароль — от 6 до 64 символов.');
@@ -796,7 +795,7 @@ const FBOPS={
   if(c.local){bt.update(fs.doc(FB.db,'configs',c.id),{dl:fs.increment(1)});if(p&&c.au){const g=Math.round(p*MC_CORE.AUTHOR_SHARE);bt.update(fs.doc(FB.db,'wallets',c.au),{bal:fs.increment(g),sales:fs.increment(1),earned:fs.increment(g)});bt.set(fs.doc(fs.collection(FB.db,'wallets',c.au,'tx')),{at:now,amt:g,text:'Продажа «'+c.n+'» → '+S.me})}}
   await bt.commit();fbLoadTx();return {msg:p?`Куплено: ${c.n}. Списано ${p} MC`:`${c.n} добавлен в библиотеку`}},
  async promo(b){const c=MC_CORE.str(b.code,16).toUpperCase();if(!PROMO[c])uerr('Такого промокода нет');return {pct:PROMO[c]}},
- async buyplan(b){const a=fbW(),p=PLANS.find(x=>x.id===b.id)||uerr('Нет такого тарифа.'),code=MC_CORE.str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=MC_CORE.subOf(a);
+ async buyplan(b){if(!MC_CORE.SALES)uerr('Покупки сейчас отключены.');const a=fbW(),p=PLANS.find(x=>x.id===b.id)||uerr('Нет такого тарифа.'),code=MC_CORE.str(b.promo,16).toUpperCase(),pct=PROMO[code]||0,cost=Math.round(p.price*(100-pct)/100),s=MC_CORE.subOf(a);
   if(s&&!s.until)uerr('У тебя уже подписка навсегда.');if(a.bal<cost)uerr(`Не хватает ${cost-a.bal} MC. Пополни баланс через поддержку.`);const base=s&&s.until?s.until:Date.now(),{fs}=FB.m,bt=fs.writeBatch(FB.db);
   bt.update(fs.doc(FB.db,'wallets',FB.uid),{bal:fs.increment(-cost),buys:fs.increment(1),sub:p.days?{plan:p.id,until:base+p.days*864e5}:{plan:'life',until:0},promo:pct?code:''});
   bt.set(fs.doc(fs.collection(FB.db,'wallets',FB.uid,'tx')),{at:Date.now(),amt:-cost,text:'Тариф «'+p.n+'»'+(pct?` (промокод −${pct}%)`:'')});await bt.commit();fbLoadTx();return {msg:`Подписка «${p.n}» активна`}},
@@ -849,6 +848,7 @@ const owned=(id,n=S.me)=>!!n&&!!S.acc[n]&&(S.acc[n].lib||[]).includes(id);
 const faved=id=>!!S.me&&(S.acc[S.me].fav||[]).includes(id);
 const discount=()=>MC_CORE.discount(ME());
 const priceFor=c=>MC_CORE.priceFor(c,ME());
+const SALES=MC_CORE.SALES,SHOWMC=()=>SALES||S.staff;
 const coin=`<svg class="i coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5v-7l3.5 4 3.5-4v7"/></svg>`;
 const mc=n=>`${fmt(n)} MC`;
 
@@ -1008,14 +1008,14 @@ const crumb=(...p)=>`<nav class="crumb" aria-label="Путь"><a href="#home">Г
 const initials=n=>n.split(/[\s&]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const priceTag=c=>{if(!c.price)return 'Бесплатно';const p=priceFor(c);return p<c.price?`${fmt(p)} MC <s style="opacity:.6;font-size:11px">${fmt(c.price)}</s>`:`${fmt(c.price)} MC`};
 const ccH=c=>{const r=ratingOf(c),k=CC[c.cat];return `<a class="cc hb rv" href="#c-${c.id}">
- <div class="cpv" style="--c1:${c.c[0]};--c2:${c.c[1]}"><span class="mods">${c.m.slice(0,3).map(id=>`<span>${esc(MODS[id]?MODS[id].n:id)}</span>`).join('')}${c.m.length>3?`<span>+${c.m.length-3}</span>`:''}</span><span class="pr">${priceTag(c)}</span><span class="mono2" aria-hidden="true">${esc(initials(c.n))}</span>${owned(c.id)?'<span class="own">В библиотеке</span>':''}</div>
+ <div class="cpv" style="--c1:${c.c[0]};--c2:${c.c[1]}"><span class="mods">${c.m.slice(0,3).map(id=>`<span>${esc(MODS[id]?MODS[id].n:id)}</span>`).join('')}${c.m.length>3?`<span>+${c.m.length-3}</span>`:''}</span>${SALES?`<span class="pr">${priceTag(c)}</span>`:''}<span class="mono2" aria-hidden="true">${esc(initials(c.n))}</span>${owned(c.id)?'<span class="own">В библиотеке</span>':''}</div>
  <div class="ccb"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${k[1]}">${k[0]}</span>${c.local?'<span class="tag c-demo">Сообщество</span>':''}<span class="tag" style="color:var(--mute)">v${esc(c.v)}</span></div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p>
  <div class="ccf"><span class="au">${avH(c.a,'xs')}${esc(c.a)}</span><span><span class="stars">★</span> ${r.r.toFixed(1)} · ${fmt(c.dl)} ${ic(I.dl)}</span></div></div></a>`};
 const planH=p=>{const s=S.me&&subOf(S.me),act=s&&s.plan===p.id;return `<div class="plan rv${p.best?' best':''}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<h3>${p.n}</h3>
  <div class="price">${fmt(p.price)} MC<small>${p.days?`≈ ${(p.price/p.days).toFixed(1)} MC в день`:'один раз'}</small></div>
  <ul>${p.f.map(f=>`<li>${ic(I.check)}${esc(f)}</li>`).join('')}</ul><button class="btn ${p.best?'pr':''}" data-act="buyplan" data-p="${p.id}">${ic(I.cart)}${act?'Продлить':'Купить'}</button></div>`};
 const faqH=list=>`<div class="faq">${list.map(f=>`<details class="rv"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div>`;
-const subLine=n=>{const s=subOf(n);return s?(s.until?'До '+dstr(s.until):'Навсегда'):'Нет подписки'};
+const subLine=n=>{if(!SALES)return ROLE[uOf(n).role][0];const s=subOf(n);return s?(s.until?'До '+dstr(s.until):'Навсегда'):'Нет подписки'};
 
 /* ---------- меню клиента ---------- */
 let cmCat='combat',cmQ='',cmOpen=null;
@@ -1060,24 +1060,24 @@ home(){const cs=allC(),avg=cs.reduce((s,c)=>s+ratingOf(c).r,0)/cs.length,dls=cs.
  <text class="t-fl" x="0" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text><text class="t-st" x="0" y="86" textLength="640" lengthAdjust="spacingAndGlyphs">MentozCrack</text>
  <text class="t-fl" x="652" y="86" style="font-size:44px;letter-spacing:0" fill="#39d0ff">.cc</text><text class="t-st" x="652" y="86" style="font-size:44px;letter-spacing:0">.cc</text></svg>
  <p class="tagl"><span id="tw" class="gt"></span><span class="cur" aria-hidden="true"></span></p>
- <p class="lead">Клиент для Minecraft с меню, в котором всё под рукой: ${FN} функций, гибкие пресеты, свои визуалы и маркет конфигов от сообщества.</p>
- <div class="cta"><a class="btn pr" href="#buy">${ic(I.cart)}Купить</a><a class="btn" href="#features">Подробнее ${ic(I.spark)}</a></div>
- <div class="hstats"><div><b data-n="${FN}">0</b><span>функций</span></div><div><b data-n="${cs.length}">0</b><span>конфигов в маркете</span></div><div><b data-n="${dls}">0</b><span>загрузок конфигов</span></div></div></div>`,
- body:`<section class="sec"><div class="sh rv"><div><h2>Что внутри MentozCrack</h2><p>Всё, что видно на модели сверху, — настоящие визуалы клиента. Ниже — остальные системы.</p></div></div><div class="fg">
-  ${[['layers','Продуманное меню','Пять категорий, поиск по функциям и настройки каждой функции в один клик.'],['eye','Визуалы','ESP с рамкой, скелетом и обводкой, Chams, Tracers и Target HUD — включай их прямо на модели.'],['gear','Пресеты','Сохраняй наборы функций и переключайся между ними за секунду.'],['cart','Маркет конфигов','Готовые конфиги от сообщества: рейтинг, отзывы, версии и библиотека.'],['user','Профиль','Подписка, баланс, библиотека, свой скин на главной и цвет интерфейса.'],['dl','Лаунчер','Сам обновляет клиент и подтягивает конфиги из твоей библиотеки.']].map(f=>`<div class="card spot hb rv"><span class="fi">${ic(I[f[0]])}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
- <section class="sec"><div class="stats3 rv"><div><b class="gt" data-c="${FN}">${FN}</b><span>функций в пяти категориях</span></div><div><b class="gt">${cs.length}</b><span>конфигов в маркете</span></div><div><b class="gt">${fmt(dls)}</b><span>загрузок конфигов</span></div><div><b class="gt">${avg.toFixed(1)}</b><span>средний рейтинг конфигов</span></div></div></section>
+ <p class="lead">Клиент для Minecraft со своими визуалами и маркетом конфигов от сообщества. Зарегистрируйся — и скачивай клиент во вкладке «Клиенты».</p>
+ <div class="cta"><a class="btn pr" href="#clients">${ic(I.dl)}Клиенты</a><a class="btn" href="#market">Маркет конфигов ${ic(I.spark)}</a></div>
+ <div class="hstats"><div><b data-n="${cs.length}">0</b><span>конфигов в маркете</span></div><div><b data-n="${dls}">0</b><span>загрузок конфигов</span></div></div></div>`,
+ body:`<section class="sec"><div class="sh rv"><div><h2>Что внутри MentozCrack</h2><p>Всё, что видно на модели сверху, — настоящие визуалы клиента.</p></div></div><div class="fg">
+  ${[['eye','Визуалы','ESP с рамкой, скелетом и обводкой, Chams и Target HUD — включай их прямо на модели сверху.'],['cart','Маркет конфигов','Готовые конфиги от сообщества: рейтинг, отзывы, версии и библиотека.'],['upload','Свои конфиги','Публикуй конфиги, выпускай новые версии и делись кодом конфига с друзьями.'],['user','Профиль','Библиотека конфигов, избранное, свой скин на главной и цвет интерфейса.'],['dl','Клиенты','Скачивай клиент после регистрации — всё в одной вкладке.'],['shield','Модерация','Модераторы следят, чтобы конфиги работали и были описаны честно.']].map(f=>`<div class="card spot hb rv"><span class="fi">${ic(I[f[0]])}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></section>
+ <section class="sec"><div class="stats3 rv"><div><b class="gt">${cs.length}</b><span>конфигов в маркете</span></div><div><b class="gt">${fmt(dls)}</b><span>загрузок конфигов</span></div><div><b class="gt">${avg.toFixed(1)}</b><span>средний рейтинг конфигов</span></div></div></section>
  <section class="sec"><div class="sh rv"><div><h2>Топ маркета</h2><p>Самые скачиваемые конфиги. Бесплатные ставятся в один клик.</p></div><a class="btn" href="#market">Весь маркет ${ic(I.spark)}</a></div><div class="mk">${[...cs].sort((a,b)=>b.dl-a.dl).slice(0,4).map(ccH).join('')}</div></section>
- <section class="sec"><div class="sh rv"><div><h2>Тарифы</h2><p>Функции одинаковые во всех тарифах — отличаются срок и бонусы.</p></div></div><div class="plans">${PLANS.map(planH).join('')}</div></section>
+ ${SALES?`<section class="sec"><div class="sh rv"><div><h2>Тарифы</h2><p>Функции одинаковые во всех тарифах — отличаются срок и бонусы.</p></div></div><div class="plans">${PLANS.map(planH).join('')}</div></section>`:''}
  <section class="sec"><div class="sh rv"><div><h2>Частые вопросы</h2></div><a class="btn" href="#support">Поддержка</a></div>${faqH(FAQ.slice(0,4))}</section>`,after:typeTag}},
 features(){return {title:'Функции',compact:1,
  hero:`${crumb('<span>Функции</span>')}<h1>Функции клиента</h1><p class="lead">${FN} функций в пяти категориях. Ниже — точная копия меню: переключай функции, открывай настройки через «•••», сохраняй пресеты.</p>`,
  body:`<section class="sec">${cmH()}</section><section class="sec"><div class="sh"><div><h2>Справочник функций</h2><p>Что делает каждая функция и что в ней настраивается.</p></div></div>
  <div class="tool"><div class="chips" role="group" aria-label="Категория">${[['all','Все'],...MENU.map(c=>[c.id,c.n])].map(c=>`<button type="button" class="chip" data-act="refcat" data-v="${c[0]}" aria-pressed="${refCat===c[0]}">${c[1]}</button>`).join('')}</div><input class="inp" id="refq" type="search" placeholder="Найти функцию" aria-label="Найти функцию" value="${esc(refQ)}"></div><div class="ref" id="refg"></div></section>`,after:()=>{drawCM();drawRef()}}},
 market(){const cnt=k=>allC().filter(c=>c.cat===k).length;return {title:'Маркет конфигов',compact:1,sk:'grid',
- hero:`${crumb('<span>Маркет конфигов</span>')}<h1>Маркет конфигов</h1><p class="lead">Готовые наборы настроек от команды и сообщества. Купленные и бесплатные конфиги попадают в библиотеку и сразу доступны в Presets.</p><div class="cta"><button class="btn pr" data-act="pub">${ic(I.upload)}Опубликовать конфиг</button>${S.me?`<a class="btn" href="#u-${encodeURIComponent(S.me)}" data-tab="lib">${ic(I.layers)}Моя библиотека</a>`:''}</div>`,
+ hero:`${crumb('<span>Маркет конфигов</span>')}<h1>Маркет конфигов</h1><p class="lead">Готовые наборы настроек от команды и сообщества. Добавляй конфиги в библиотеку — они сразу появятся в Presets.</p><div class="cta"><button class="btn pr" data-act="pub">${ic(I.upload)}Опубликовать конфиг</button>${S.me?`<a class="btn" href="#u-${encodeURIComponent(S.me)}" data-tab="lib">${ic(I.layers)}Моя библиотека</a>`:''}</div>`,
  body:`<div class="tool"><div class="chips" role="group" aria-label="Категория">${[['all','Все',allC().length],...Object.keys(CC).map(k=>[k,CC[k][0],cnt(k)])].map(c=>`<button type="button" class="chip" data-act="mkcat" data-v="${c[0]}" aria-pressed="${mkCat===c[0]}">${c[1]} <b>${c[2]}</b></button>`).join('')}</div>
- <div class="r2"><input class="inp" id="mkq" type="search" placeholder="Название или автор" aria-label="Поиск конфигов" value="${esc(mkQ)}"><select class="inp" id="mkp" aria-label="Цена"><option value="all">Любая цена</option><option value="free"${mkPrice==='free'?' selected':''}>Бесплатные</option><option value="paid"${mkPrice==='paid'?' selected':''}>Платные</option>${S.me?`<option value="lib"${mkPrice==='lib'?' selected':''}>В моей библиотеке</option><option value="mine"${mkPrice==='mine'?' selected':''}>Мои конфиги</option>`:''}</select><select class="inp" id="mks" aria-label="Сортировка">${[['pop','Популярные'],['new','Новые'],['rate','По рейтингу'],['cheap','Сначала дешёвые'],['exp','Сначала дорогие']].map(o=>`<option value="${o[0]}"${mkSort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div></div>
- ${discount()?`<p class="note" style="margin:-6px 0 16px;color:var(--acc2)">${ic(I.crown)} Твоя скидка в маркете по тарифу: ${discount()}%</p>`:''}<div class="mk" id="mkg"></div><div style="text-align:center;margin-top:22px"><button class="btn" id="mkmore" data-act="mkmore" hidden>Показать ещё · <b></b></button></div>
+ <div class="r2"><input class="inp" id="mkq" type="search" placeholder="Название или автор" aria-label="Поиск конфигов" value="${esc(mkQ)}"><select class="inp" id="mkp" aria-label="Фильтр"><option value="all">Все конфиги</option>${SALES?`<option value="free"${mkPrice==='free'?' selected':''}>Бесплатные</option><option value="paid"${mkPrice==='paid'?' selected':''}>Платные</option>`:''}${S.me?`<option value="lib"${mkPrice==='lib'?' selected':''}>В моей библиотеке</option><option value="mine"${mkPrice==='mine'?' selected':''}>Мои конфиги</option>`:''}</select><select class="inp" id="mks" aria-label="Сортировка">${[['pop','Популярные'],['new','Новые'],['rate','По рейтингу'],...(SALES?[['cheap','Сначала дешёвые'],['exp','Сначала дорогие']]:[])].map(o=>`<option value="${o[0]}"${mkSort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div></div>
+ ${SALES&&discount()?`<p class="note" style="margin:-6px 0 16px;color:var(--acc2)">${ic(I.crown)} Твоя скидка в маркете по тарифу: ${discount()}%</p>`:''}<div class="mk" id="mkg"></div><div style="text-align:center;margin-top:22px"><button class="btn" id="mkmore" data-act="mkmore" hidden>Показать ещё · <b></b></button></div>
  <section class="sec" style="margin-top:56px"><div class="sh"><div><h2>Авторы</h2><p>Кто делает конфиги для маркета.</p></div></div><div class="fg">${Object.keys(BU).map(n=>{const cs=allC().filter(c=>c.a===n);return `<a class="card spot hb rv" href="#u-${n}" style="display:flex;gap:14px;align-items:center">${avH(n)}<span style="flex:1"><b style="display:block;font-size:16px">${esc(n)}</b><span style="color:var(--mute);font-size:13.5px">${plw(cs.length,'cfg')} · ${fmt(cs.reduce((s,c)=>s+c.dl,0))} загрузок</span></span>${roleB(n)}</a>`}).join('')}</div></section>`,after:drawMk}},
 c(id){const c=cBy(id);if(!c)return V.nf();const r=ratingOf(c),k=CC[c.cat],own=owned(c.id),mine=c.a===S.me,rv=rvOf(c.id),myRv=S.me&&rv.some(x=>x[0]===S.me),p=priceFor(c);
  const byCat=MENU.map(m=>[m,c.m.filter(x=>MODS[x]&&MODS[x].cat.id===m.id)]).filter(x=>x[1].length);
@@ -1090,31 +1090,39 @@ c(id){const c=cBy(id);if(!c)return V.nf();const r=ratingOf(c),k=CC[c.cat],own=ow
   ${(c.log||[]).length?`<div class="box rv"><h4>${ic(I.layers)}История версий<small>v${esc(c.v)}</small></h4>${c.log.slice(0,8).map((l,i)=>`<div class="kv"><div><span><b style="color:${i?'var(--mute)':'var(--acc2)'}" class="mono">v${esc(l[0])}</b> · ${esc(l[2])}</span><span>${esc(l[1])}</span></div></div>`).join('')}</div>`:''}
   <div class="box rv"><h4>Отзывы<small>${plw(rv.length,'rv')}</small></h4>${own&&!myRv&&!mine?`<form id="rvf" style="margin-bottom:10px"><div class="rate" role="radiogroup" aria-label="Оценка">${[1,2,3,4,5].map(i=>`<button type="button" data-act="rvstar" data-v="${i}" class="${i<=rvStars?'on':''}" aria-label="${i} из 5">★</button>`).join('')}</div><textarea class="inp" id="rvt" rows="3" maxlength="400" placeholder="Как играется с этим конфигом?" style="margin:10px 0"></textarea><button class="btn sm pr">${ic(I.chat)}Оставить отзыв</button></form>`:!own&&!mine?'<p class="note" style="margin:0 0 6px">Отзыв можно оставить после покупки или получения конфига.</p>':''}
   ${rv.length?rv.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="rvw">${avH(x[0],'xs')}<div style="flex:1"><b>${uLink(x[0],esc(x[0]))}</b> <span class="stars">${stars(x[1])}</span> <span class="note">${esc(x[3].split(' ')[0])}</span><p>${esc(x[2])}</p></div>${x[0]===S.me||S.staff?`<button type="button" class="ib" data-act="delrv" data-c="${c.id}" data-i="${i}" aria-label="Удалить отзыв">${ic(I.trash)}</button>`:''}</div>`).join(''):'<p class="note" style="margin:0">Отзывов пока нет.</p>'}</div></div>
-  <aside class="side"><div class="box"><div class="price">${c.price?fmt(p)+' MC':'Бесплатно'}${p<c.price?` <s style="font-size:16px;color:var(--mute)">${fmt(c.price)} MC</s>`:''}</div><p class="note" style="margin:6px 0 16px">${mine?'Это твой конфиг.':own?'Конфиг уже в твоей библиотеке.':c.price?'Оплата MentosCoins с баланса.':'Добавится в библиотеку бесплатно.'}</p>
-   <div style="display:flex;flex-direction:column;gap:8px">${own?`<button class="btn pr" data-act="apply" data-c="${c.id}">${ic(I.bolt)}Применить в меню</button>`:mine?'':`<button class="btn pr" data-act="getcfg" data-c="${c.id}">${ic(c.price?I.cart:I.dl)}${c.price?'Купить за '+mc(p):'Получить бесплатно'}</button>`}
+  <aside class="side"><div class="box">${SALES?`<div class="price">${c.price?fmt(p)+' MC':'Бесплатно'}${p<c.price?` <s style="font-size:16px;color:var(--mute)">${fmt(c.price)} MC</s>`:''}</div>`:`<h4>${ic(I.layers)}${esc(c.n)}</h4>`}<p class="note" style="margin:6px 0 16px">${mine?'Это твой конфиг.':own?'Конфиг уже в твоей библиотеке.':p?'Оплата MentosCoins с баланса.':'Конфиг бесплатный: добавь его в библиотеку, и он появится в Presets.'}</p>
+   <div style="display:flex;flex-direction:column;gap:8px">${own||mine?'':`<button class="btn pr" data-act="getcfg" data-c="${c.id}">${ic(p?I.cart:I.dl)}${p?'Купить за '+mc(p):'Добавить в библиотеку'}</button>`}
    <div style="display:flex;gap:8px"><button class="btn${faved(c.id)?' on':''}" style="flex:1" data-act="fav" data-c="${c.id}">${ic(I.heart)}${faved(c.id)?'В избранном':'В избранное'}</button><button class="ib" style="height:46px;width:46px" data-act="share" data-c="${c.id}" aria-label="Скопировать ссылку">${ic(I.link)}</button></div>
    ${own||mine?`<button class="btn" data-act="cfgcode" data-c="${c.id}">${ic(I.link)}Скопировать код конфига</button>`:''}${mine?`<button class="btn" data-act="editcfg" data-c="${c.id}">${ic(I.edit)}Выпустить новую версию</button>`:S.me?`<button class="btn sm" style="color:var(--mute)" data-act="report" data-c="${c.id}">${ic(I.shield)}Пожаловаться</button>`:''}${mine||S.staff?`<button class="btn dg" data-act="delcfg" data-c="${c.id}">${ic(I.trash)}Удалить конфиг</button>`:''}</div></div>
    <div class="box kv"><div><span>Версия</span><b>${esc(c.v)}</b></div><div><span>Обновлён</span><b>${esc(c.up)}</b></div><div><span>Загрузок</span><b>${fmt(c.dl)}</b></div><div><span>Рейтинг</span><b>${r.r.toFixed(2)}</b></div></div>
    <a class="box" href="#u-${encodeURIComponent(c.a)}" style="display:flex;gap:12px;align-items:center;color:var(--ink)">${avH(c.a)}<span style="flex:1"><b style="display:block">${esc(c.a)}</b><span class="note">${plw(allC().filter(x=>x.a===c.a).length,'cfg')} в маркете</span></span>${roleB(c.a)}</a>
-   <div class="box"><h4>Как поставить</h4><ol style="margin:0;padding-left:20px;color:#c3cbe0;font-size:14.5px;line-height:1.7"><li>Получи или купи конфиг</li><li>Открой меню клиента → Presets</li><li>Выбери его в блоке «Из маркета»</li></ol></div></aside></div>`}},
+   <div class="box"><h4>Как поставить</h4><ol style="margin:0;padding-left:20px;color:#c3cbe0;font-size:14.5px;line-height:1.7"><li>Добавь конфиг в библиотеку</li><li>Открой меню клиента → Presets</li><li>Выбери его в блоке «Из маркета»</li></ol></div></aside></div>`}},
 buy(){const s=S.me&&subOf(S.me);return {title:'Купить',compact:1,
  hero:`${crumb('<span>Купить</span>')}<h1>Тарифы MentozCrack</h1><p class="lead">Функции одинаковые во всех тарифах. Отличаются срок, приоритет поддержки, скидка в маркете и ранний доступ.</p>${s?`<div class="pill" style="margin:0">${ic(I.crown)} У тебя активна подписка: ${esc(PLANS.find(p=>p.id===s.plan).n)} · ${subLine(S.me)}</div>`:''}`,
  body:`<section class="sec"><div class="plans">${PLANS.map(planH).join('')}</div>
  <div class="box rv" style="margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b style="display:block">Промокод</b><span class="note">Скидка применится к следующей покупке тарифа</span></span><input class="inp" id="promo" placeholder="Например, MENTOZ" maxlength="16" style="width:220px;text-transform:uppercase"><button class="btn" data-act="promo">${ic(I.gift)}Применить</button><span id="promoS" class="note"></span></div></section>
  <section class="sec"><div class="sh"><div><h2>Вопросы об оплате</h2></div></div>${faqH([FAQ[3],FAQ[5]])}</section>`}},
+clients(){const L=SITE.clients||[];return {title:'Клиенты',compact:1,
+ hero:`${crumb('<span>Клиенты</span>')}<h1>Клиенты</h1><p class="lead">${S.me?'Выбери клиент и скачай архив.':'Скачивание доступно после входа или регистрации — это пара секунд.'}</p>${S.me?'':`<div class="cta"><button class="btn pr" data-act="auth" data-m="up">${ic(I.user)}Регистрация</button><button class="btn" data-act="auth" data-m="in">Войти</button></div>`}`,
+ body:`<div class="det"><div style="display:flex;flex-direction:column;gap:16px">${L.length?L.map(c=>`<div class="box rv" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><span class="fi" style="margin:0">${ic(I.cube)}</span>
+  <span style="flex:1;min-width:220px"><b style="display:block;font:600 19px Unbounded,sans-serif">${esc(c.n)} <span class="tag" style="color:var(--acc2);vertical-align:middle">v${esc(c.v)}</span></b><span style="color:var(--mute);font-size:14.5px">${esc(c.d)}</span><span class="note" style="display:block;margin-top:4px">${esc(c.size)} · .zip</span></span>
+  ${S.me?`<a class="btn pr" href="${esc(c.url)}" rel="noopener">${ic(I.dl)}Скачать</a>`:`<button class="btn" data-act="auth" data-m="in">${ic(I.shield)}Войти, чтобы скачать</button>`}</div>`).join(''):'<div class="box empty">Клиентов пока нет.</div>'}
+  <div class="box rv"><h4>${ic(I.help)}Как установить</h4><ol style="margin:0;padding-left:20px;color:#c3cbe0;font-size:14.5px;line-height:1.8"><li>Скачай архив и дождись окончания загрузки — файл большой.</li><li>Распакуй его в отдельную папку, например через 7-Zip или WinRAR.</li><li>Запусти клиент из распакованной папки.</li><li>Конфиги из маркета добавляй в библиотеку на сайте и ставь через код конфига.</li></ol></div></div>
+ <aside class="side"><div class="box kv"><h4>${ic(I.shield)}Требования</h4><div><span>Система</span><b>Windows 10/11 x64</b></div><div><span>Java</span><b>17 и новее</b></div><div><span>Память</span><b>от 4 ГБ ОЗУ</b></div><div><span>Место на диске</span><b>от 2 ГБ</b></div></div>
+ <div class="box"><h4>${ic(I.chat)}Не скачивается?</h4><p class="note" style="margin:0 0 14px;font-size:14px">Напиши в поддержку — поможем.</p><a class="btn" style="width:100%" href="#support">Поддержка</a></div></aside></div>`}},
 support(){return {title:'Поддержка',compact:1,
  hero:`${crumb('<span>Поддержка</span>')}<h1>Поддержка</h1><p class="lead">Ответы на частые вопросы, статус сервисов и связь с командой.</p>`,
  body:`<div class="det"><div>${faqH(FAQ)}</div><aside class="side"><div class="box"><h4>${ic(I.chat)}Написать в поддержку</h4><p class="note" style="margin:0 0 14px">Отвечаем в среднем за 15 минут.</p><button class="btn pr" style="width:100%" data-act="tg">Открыть Telegram-бота</button></div>
  <div class="box kv"><h4>${ic(I.shield)}Статус сервисов</h4><div><span>Лаунчер</span><b style="color:var(--ok)">● работает</b></div><div><span>Маркет</span><b style="color:var(--ok)">● работает</b></div><div><span>Аккаунты</span>${DEMO()?'<b style="color:var(--warn)">● демо-режим</b>':'<b style="color:var(--ok)">● работает</b>'}</div></div>
- <div class="box"><h4>${ic(I.gift)}Деньги за видео</h4><p class="note" style="margin:0;font-size:14px">Снимаешь ролики с MentozCrack? Пришли ссылку в поддержку — за видео от 1 000 просмотров начислим бонус в MentosCoins.</p></div></aside></div>`}},
+ <div class="box"><h4>${ic(I.gift)}Деньги за видео</h4><p class="note" style="margin:0;font-size:14px">Снимаешь ролики с MentozCrack? Пришли ссылку в поддержку — за видео от 1 000 просмотров дадим бонус.</p></div></aside></div>`}},
 u(n){if(!isUser(n))return V.nf();const u=uOf(n),self=n===S.me,a=S.acc[n],pubs=allC().filter(c=>c.a===n),rvc=allC().reduce((s,c)=>s+rvOf(c.id).filter(x=>x[0]===n).length,0),lib=self?(a.lib||[]):[],days=u.joined?Math.max(0,Math.floor((Date.now()-tsOf(u.joined))/864e5)):0;
  return {title:'Профиль '+n,compact:1,sk:'profile',
  hero:`${crumb(`<span>${self?'Личный кабинет':'Профиль'}</span>`)}<h1>${self?'Личный кабинет':'Профиль участника'}</h1>`,
  body:`<section class="pfh rv"><div class="pfb" style="background:${BAN[u.banner]||BAN.b6};background-size:220% 220%"></div><div class="pfm">${avH(n,'lg')}<div class="pfn"><h2>${esc(n)}${roleB(n)}</h2><p>${esc(u.bio||'Пока ничего о себе не рассказал.')}</p></div>
   <div class="cta">${self?`<a class="btn" href="#profile-edit">${ic(I.edit)}Настройки</a><button class="btn" data-act="logout">${ic(I.out)}Выйти</button>`:`<button class="btn" data-act="pm">${ic(I.chat)}Написать</button>`}</div></div>
-  <div class="pst">${self?`<div><b>${fmt(a.bal||0)}</b><span>MentosCoins</span></div><div><b>${lib.length}</b><span>в библиотеке</span></div>${a.sales?`<div><b>${fmt(a.sales)}</b><span>продаж · +${mc(a.earned||0)}</span></div>`:''}`:''}<div><b>${pubs.length}</b><span>опубликовано</span></div><div><b>${rvc}</b><span>${pl(rvc,W.rv)}</span></div><div><b>${days}</b><span>${pl(days,W.day)} на сайте</span></div></div></section>
-  <div class="pg"><div><div class="chips" role="tablist" style="margin-bottom:16px">${[['over','Обзор'],...(self?[['lib','Библиотека'],['fav','Избранное'],['wallet','Кошелёк']]:[]),['pub','Опубликованные'],...(self&&S.staff?[['staff','Модерация']]:[])].map(t=>`<button type="button" class="chip" role="tab" data-act="ptab" data-v="${t[0]}" aria-pressed="${ptab===t[0]}" aria-selected="${ptab===t[0]}">${t[1]}</button>`).join('')}</div><div id="ptb">${ptabH(n)}</div></div>
-  <aside class="side">${self?`<div class="box"><h4>${ic(I.crown)}Подписка</h4>${subBox(n)}</div><div class="box"><h4>${ic(I.wallet)}Кошелёк</h4><div class="price" style="display:flex;align-items:center;gap:10px">${coin}${mc(a.bal||0)}</div><p class="note" style="margin:6px 0 14px">MentosCoins — валюта сайта: ими оплачиваются тарифы и конфиги, авторы получают 80% с продаж.${DEMO()?' Сейчас демо-режим: монеты бесплатные.':''}</p>${S.topup?`<button class="btn" style="width:100%" data-act="topup">${ic(I.plus)}Пополнить на ${MC_CORE.TOPUP} MC</button>`:`<button class="btn" style="width:100%" data-act="tg">${ic(I.chat)}Пополнить через поддержку</button>`}<a class="btn sm" style="width:100%;margin-top:8px" href="#u-${encodeURIComponent(n)}" data-tab="wallet">История операций</a></div>
+  <div class="pst">${self?`${SHOWMC()?`<div><b>${fmt(a.bal||0)}</b><span>MentosCoins</span></div>`:''}<div><b>${lib.length}</b><span>в библиотеке</span></div>${SALES&&a.sales?`<div><b>${fmt(a.sales)}</b><span>продаж · +${mc(a.earned||0)}</span></div>`:''}`:''}<div><b>${pubs.length}</b><span>опубликовано</span></div><div><b>${rvc}</b><span>${pl(rvc,W.rv)}</span></div><div><b>${days}</b><span>${pl(days,W.day)} на сайте</span></div></div></section>
+  <div class="pg"><div><div class="chips" role="tablist" style="margin-bottom:16px">${[['over','Обзор'],...(self?[['lib','Библиотека'],['fav','Избранное'],...(SHOWMC()?[['wallet','Кошелёк']]:[])]:[]),['pub','Опубликованные'],...(self&&S.staff?[['staff','Модерация']]:[])].map(t=>`<button type="button" class="chip" role="tab" data-act="ptab" data-v="${t[0]}" aria-pressed="${ptab===t[0]}" aria-selected="${ptab===t[0]}">${t[1]}</button>`).join('')}</div><div id="ptb">${ptabH(n)}</div></div>
+  <aside class="side">${self?`${SALES?`<div class="box"><h4>${ic(I.crown)}Подписка</h4>${subBox(n)}</div>`:''}<div class="box"><h4>${ic(I.dl)}Клиент</h4><p class="note" style="margin:0 0 14px">Последняя версия клиента — во вкладке «Клиенты».</p><a class="btn pr" style="width:100%" href="#clients">${ic(I.dl)}Перейти к клиентам</a></div>${SHOWMC()?`<div class="box"><h4>${ic(I.wallet)}Кошелёк</h4><div class="price" style="display:flex;align-items:center;gap:10px">${coin}${mc(a.bal||0)}</div><p class="note" style="margin:6px 0 14px">MentosCoins — валюта сайта: ими оплачиваются тарифы и конфиги, авторы получают 80% с продаж.${DEMO()?' Сейчас демо-режим: монеты бесплатные.':''}</p>${S.topup?`<button class="btn" style="width:100%" data-act="topup">${ic(I.plus)}Пополнить на ${MC_CORE.TOPUP} MC</button>`:`<button class="btn" style="width:100%" data-act="tg">${ic(I.chat)}Пополнить через поддержку</button>`}<a class="btn sm" style="width:100%;margin-top:8px" href="#u-${encodeURIComponent(n)}" data-tab="wallet">История операций</a></div>`:''}
    <div class="box" style="display:flex;gap:16px;align-items:center"><canvas class="skinp" id="skp" width="16" height="32" aria-label="Скин спереди"></canvas><span><b style="display:block">Скин на главной</b><span class="note">${a.skin?'Твой скин уже на 3D-модели.':'Загрузи свой скин в настройках — он появится на 3D-модели.'}</span></span></div>`:''}
    <div class="box"><h4>${ic(I.spark)}Значки</h4><div class="mlist">${badges(n).map(b=>`<span style="${b[2]?'':'opacity:.4'}">${ic(I[b[1]])}${b[0]}</span>`).join('')}</div></div></aside></div>`,after:()=>{if(self)drawSkinPrev()}}},
 'profile-edit'(){if(!S.me)return {title:'Профиль',compact:1,hero:`${crumb('<span>Профиль</span>')}<h1>Нужен вход</h1><p class="lead">Войди или зарегистрируйся, чтобы открыть личный кабинет.</p><div class="cta"><button class="btn" data-act="auth" data-m="in">Войти</button><button class="btn pr" data-act="auth" data-m="up">Регистрация</button></div>`,body:''};
@@ -1136,17 +1144,17 @@ function subBox(n){const s=subOf(n);if(!s)return `<p class="note" style="margin:
  const pln=PLANS.find(p=>p.id===s.plan),left=s.until?Math.max(0,Math.ceil((s.until-Date.now())/864e5)):0,frac=s.until?Math.min(1,left/pln.days):1,C=2*Math.PI*40;
  return `<div class="subc"><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" stroke="rgba(255,255,255,.08)"/><circle cx="48" cy="48" r="40" stroke="url(#lgG)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" fill="#fff" style="font:700 18px Unbounded,sans-serif">${s.until?left:'∞'}</text></svg><span><b style="display:block;font-size:17px">${esc(pln.n)}</b><span class="note">${s.until?'до '+dstr(s.until)+' · '+plw(left,'day'):'бессрочно'}</span></span></div><a class="btn" style="width:100%;margin-top:14px" href="#buy">${s.until?'Продлить':'Тарифы'}</a>`}
 function badges(n){const a=S.acc[n],s=subOf(n),pubs=allC().filter(c=>c.a===n).length,rvn=allC().reduce((x,c)=>x+rvOf(c.id).filter(r=>r[0]===n).length,0);
- return [['Первая покупка','cart',!!(a&&(a.buys||0)>0)||!a],['Автор конфигов','upload',pubs>0],['Критик','chat',rvn>0],['Подписчик','crown',!!s||!a],['Коллекционер','layers',!!(a&&(a.lib||[]).length>=5)||(!a&&pubs>2)]]}
+ return [...(SALES?[['Первая покупка','cart',!!(a&&(a.buys||0)>0)||!a]]:[]),['Автор конфигов','upload',pubs>0],['Критик','chat',rvn>0],...(SALES?[['Подписчик','crown',!!s||!a]]:[]),['Коллекционер','layers',!!(a&&(a.lib||[]).length>=5)||(!a&&pubs>2)]]}
 function ptabH(n){const self=n===S.me,a=S.acc[n];
  if(ptab==='lib'&&self){const l=(a.lib||[]).map(cBy).filter(Boolean);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:`<div class="box empty">Библиотека пуста. <a href="#market">Открой маркет</a> — бесплатные конфиги добавляются в один клик.</div>`}
  if(ptab==='fav'&&self){const l=(a.fav||[]).map(cBy).filter(Boolean);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:'<div class="box empty">В избранном пусто.</div>'}
- if(ptab==='wallet'&&self){const t=a.tx||[];return `<div class="box rv"><h4>${ic(I.wallet)}История операций<small>${mc(a.bal||0)} на балансе</small></h4>${t.length?`<div class="kv">${t.map(x=>`<div><span>${esc(x[2])}<br><small class="note">${esc(dstr(x[0]))}</small></span><b class="mono" style="color:${x[1]>0?'var(--ok)':'var(--ink)'};white-space:nowrap">${x[1]>0?'+':''}${mc(x[1])}</b></div>`).join('')}</div>`:'<p class="note" style="margin:0">Операций пока нет.</p>'}</div>`}
+ if(ptab==='wallet'&&self&&SHOWMC()){const t=a.tx||[];return `<div class="box rv"><h4>${ic(I.wallet)}История операций<small>${mc(a.bal||0)} на балансе</small></h4>${t.length?`<div class="kv">${t.map(x=>`<div><span>${esc(x[2])}<br><small class="note">${esc(dstr(x[0]))}</small></span><b class="mono" style="color:${x[1]>0?'var(--ok)':'var(--ink)'};white-space:nowrap">${x[1]>0?'+':''}${mc(x[1])}</b></div>`).join('')}</div>`:'<p class="note" style="margin:0">Операций пока нет.</p>'}</div>`}
  if(ptab==='staff'&&self&&S.staff){setTimeout(loadReports,0);return `<div class="box rv" style="margin-bottom:16px"><h4>${ic(I.shield)}Жалобы на конфиги</h4><div id="reps"><p class="note" style="margin:0">Загружаю…</p></div></div>
   <div class="box rv form" style="margin-bottom:16px"><h4>${ic(I.wallet)}Начислить или списать MentosCoins</h4><div class="two"><div class="fl"><label for="gname">Ник</label><input class="inp" id="gname" maxlength="16"></div><div class="fl"><label for="gamt">Сумма, MC</label><input class="inp" id="gamt" type="number" placeholder="500 или -500"></div></div><div class="fl"><label for="gnote">Комментарий для истории</label><input class="inp" id="gnote" maxlength="80" placeholder="Например: оплата через поддержку"></div><div><button type="button" class="btn pr" data-act="grant">${ic(I.check)}Провести</button></div><p class="note" style="margin:0">Только для администраторов (ADMIN_USERS на сервере).</p></div>
   <div class="box rv form"><h4>${ic(I.crown)}Роль пользователя</h4><div class="two"><div class="fl"><label for="rname">Ник</label><input class="inp" id="rname" maxlength="16"></div><div class="fl"><label for="rrole">Роль</label><select class="inp" id="rrole" style="width:100%"><option value="user">Пользователь</option><option value="creator">Автор конфигов</option><option value="mod">Модератор</option><option value="prem">Premium</option></select></div></div><div><button type="button" class="btn" data-act="setrole">Сохранить роль</button></div></div>`}
  if(ptab==='pub'){const l=allC().filter(c=>c.a===n);return l.length?`<div class="mk">${l.map(ccH).join('')}</div>`:`<div class="box empty">Опубликованных конфигов нет.${self?' <a href="#market" data-act="pub">Опубликовать первый</a>':''}</div>`}
  const u=uOf(n),pubs=allC().filter(c=>c.a===n).slice(0,2);
- return `<div class="box kv rv"><h4>Информация</h4><div><span>Роль</span><b>${ROLE[u.role][0]}</b></div><div><span>На сайте с</span><b>${esc(u.joined||'—')}</b></div>${self?`<div><span>Подписка</span><b>${subLine(n)}</b></div>`:''}${u.tg?`<div><span>Telegram</span><a href="https://t.me/${encodeURIComponent(u.tg)}" target="_blank" rel="noopener">@${esc(u.tg)}</a></div>`:''}${u.ds?`<div><span>Discord</span><b>${esc(u.ds)}</b></div>`:''}</div>
+ return `<div class="box kv rv"><h4>Информация</h4><div><span>Роль</span><b>${ROLE[u.role][0]}</b></div><div><span>На сайте с</span><b>${esc(u.joined||'—')}</b></div>${self&&SALES?`<div><span>Подписка</span><b>${subLine(n)}</b></div>`:''}${u.tg?`<div><span>Telegram</span><a href="https://t.me/${encodeURIComponent(u.tg)}" target="_blank" rel="noopener">@${esc(u.tg)}</a></div>`:''}${u.ds?`<div><span>Discord</span><b>${esc(u.ds)}</b></div>`:''}</div>
  ${pubs.length?`<div class="sh" style="margin:22px 0 12px"><h2 style="font-size:20px">Конфиги автора</h2></div><div class="mk">${pubs.map(ccH).join('')}</div>`:''}`}
 
 const loadReports=async()=>{const el=$('#reps');if(!el)return;try{const r=await call('reports');const l=r.reports||[];el.innerHTML=l.length?`<div class="kv">${l.map(x=>`<div><span><a href="#c-${esc(x.id)}">${esc(x.n)}</a> · ${esc(x.by)} · <small class="note">${esc(x.at)}</small><br>${esc(x.reason)}</span><button type="button" class="btn sm" data-act="closerep" data-i="${x.i}">Закрыть</button></div>`).join('')}</div>`:'<p class="note" style="margin:0">Открытых жалоб нет.</p>'}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}};
@@ -1175,16 +1183,16 @@ const tabs=$('#tabs'),ind=$('#ind');let curTab=null;
 const moveInd=a=>{if(!a){ind.style.width='0';return}ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.offsetLeft}px)`;if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollTo({left:Math.max(0,a.offsetLeft-24),behavior:reduce?'auto':'smooth'})};
 const setTab=k=>{curTab=null;tabs.querySelectorAll('a').forEach(a=>{const m=a.dataset.r===k;a.classList.toggle('on',m);if(m){curTab=a;a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current')});moveInd(curTab)};
 addEventListener('resize',()=>moveInd(curTab));
-const counts=()=>{$('#c-f').textContent=FN;$('#c-m').textContent=allC().length};
+const counts=()=>{$('#c-m').textContent=allC().length};
 const drawUser=()=>{const ua=$('#ua');if(!S.me){ua.innerHTML=`<button class="btn pr sm" data-act="auth" data-m="in">${ic(I.user)}Войти</button>`;$('#thn').textContent='MentozCrack_User';return}const a=ME();
- ua.innerHTML=`<button class="me" id="meb" aria-haspopup="menu" aria-expanded="false">${avH(S.me,'xs')}<span class="nmx">${esc(S.me)}</span><span class="bal" title="MentosCoins">${fmt(a.bal||0)} MC</span></button><div class="dd" id="udd" role="menu"><div class="hd2">${esc(S.me)}<small>${subLine(S.me)}</small></div>
- <a href="#u-${encodeURIComponent(S.me)}" role="menuitem">${ic(I.user)}Личный кабинет</a><a href="#u-${encodeURIComponent(S.me)}" data-tab="lib" role="menuitem">${ic(I.layers)}Моя библиотека</a><a href="#profile-edit" role="menuitem">${ic(I.gear)}Настройки</a><a href="#u-${encodeURIComponent(S.me)}" data-tab="wallet" role="menuitem">${ic(I.wallet)}Кошелёк · ${mc(a.bal||0)}</a><button data-act="logout" role="menuitem">${ic(I.out)}Выйти</button></div>`;$('#thn').textContent=S.me};
+ ua.innerHTML=`<button class="me" id="meb" aria-haspopup="menu" aria-expanded="false">${avH(S.me,'xs')}<span class="nmx">${esc(S.me)}</span>${SHOWMC()?`<span class="bal" title="MentosCoins">${fmt(a.bal||0)} MC</span>`:''}</button><div class="dd" id="udd" role="menu"><div class="hd2">${esc(S.me)}<small>${subLine(S.me)}</small></div>
+ <a href="#u-${encodeURIComponent(S.me)}" role="menuitem">${ic(I.user)}Личный кабинет</a><a href="#u-${encodeURIComponent(S.me)}" data-tab="lib" role="menuitem">${ic(I.layers)}Моя библиотека</a><a href="#profile-edit" role="menuitem">${ic(I.gear)}Настройки</a>${SHOWMC()?`<a href="#u-${encodeURIComponent(S.me)}" data-tab="wallet" role="menuitem">${ic(I.wallet)}Кошелёк · ${mc(a.bal||0)}</a>`:''}<a href="#clients" role="menuitem">${ic(I.dl)}Клиенты</a><button data-act="logout" role="menuitem">${ic(I.out)}Выйти</button></div>`;$('#thn').textContent=S.me};
 const closeDD=()=>document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');const b=d.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')});
 
 /* ---------- роутер ---------- */
 const hin=$('#hin'),view=$('#view');let curKey=null,skT=0,pendingTab=null;
 const rbar=()=>{const b=$('#rbar');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')};
-const parse=h=>{if(h.startsWith('c-'))return['c',h.slice(2)];if(h.startsWith('u-')){let n=h.slice(2);try{n=decodeURIComponent(n)}catch(e){}return['u',n]}return[V[h]&&!['c','u','nf'].includes(h)?h:'nf']};
+const parse=h=>{if(!SALES&&h==='buy')return['home'];if(h==='features')return['clients'];if(h.startsWith('c-'))return['c',h.slice(2)];if(h.startsWith('u-')){let n=h.slice(2);try{n=decodeURIComponent(n)}catch(e){}return['u',n]}return[V[h]&&!['c','u','nf'].includes(h)?h:'nf']};
 const skel=k=>k==='grid'?`<div class="mk">${'<div class="sk" style="height:330px;margin:0"></div>'.repeat(6)}</div>`:k==='profile'?'<div class="sk" style="height:320px"></div><div class="sk" style="height:200px"></div>':'<div class="sk" style="height:120px"></div><div class="sk" style="height:420px"></div>';
 const route=soft=>{const h=location.hash.slice(1)||'home',[k,arg]=parse(h),changed=h!==curKey;if(changed){ptab=pendingTab||'over';pendingTab=null;if(draft){draft=null;applySkin((ME()||{}).skin||null)}}curKey=h;closeDD();applyAccent();
  if(k==='u'&&FB.on&&!isUser(arg)&&!route.w){route.w=1;fbFindUser(arg).then(()=>{route.w=0;if(parse(curKey)[1]===arg)route(true)},()=>{route.w=0})}
@@ -1197,7 +1205,7 @@ addEventListener('hashchange',()=>route());
 
 /* ---------- аккаунты ---------- */
 const aov=$('#aov');let amode='in';
-const setMode=()=>{const up=amode==='up';aov.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===amode));$('#at').textContent=up?'Регистрация':'Вход в кабинет';$('#asub').textContent=up?`Профиль, кошелёк MentosCoins, библиотека конфигов и свой скин на главной.${MC_CORE.START_BONUS?` Новым аккаунтам — ${MC_CORE.START_BONUS} MC.`:''}`:'Войди, чтобы покупать тарифы и конфиги.';$('#ap2w').hidden=!up;$('#ago').textContent=up?'Создать аккаунт':'Войти';$('#ap').autocomplete=up?'new-password':'current-password'};
+const setMode=()=>{const up=amode==='up';aov.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===amode));$('#at').textContent=up?'Регистрация':'Вход в кабинет';$('#asub').textContent=up?'Профиль, библиотека конфигов, скачивание лаунчера и свой скин на главной.':'Войди, чтобы скачать лаунчер и добавлять конфиги в библиотеку.';$('#ap2w').hidden=!up;$('#ago').textContent=up?'Создать аккаунт':'Войти';$('#ap').autocomplete=up?'new-password':'current-password'};
 const openAuth=(m,msg)=>{closeDD();amode=m||'in';$('#ae').textContent=msg||'';setMode();openOv(aov);$('#an').focus()};
 aov.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){amode=b.dataset.mode;$('#ae').textContent='';setMode()}});
 const afterAuth=()=>{$('#ap').value='';$('#ap2').value='';applySkin((ME()||{}).skin||null);drawUser();counts()};
@@ -1230,7 +1238,7 @@ const openPub=id=>{if(need('Войди, чтобы публиковать кон
  $('#pmods').innerHTML=MENU.map(cc=>cc.g.map(g=>g[1].map(m=>`<label><input type="checkbox" value="${m[0]}"${c&&c.m.includes(m[0])?' checked':''}>${esc(m[1])}</label>`).join('')).join('')).join('');
  pubCol=c?Math.max(0,COVERS.findIndex(x=>x[0]===c.c[0]&&x[1]===c.c[1])):0;
  $('#pcol').innerHTML=COVERS.map((cv,i)=>`<button type="button" data-act="pcol" data-v="${i}" aria-pressed="${i===pubCol}" aria-label="Обложка ${i+1}" style="background:linear-gradient(135deg,${cv[0]},${cv[1]})"></button>`).join('');
- $('#pn').value=c?c.n:'';$('#pd').value=c?c.d:'';$('#pp').value=c?c.price:0;$('#pnote').value='';$('#pnw').hidden=!pubEdit;$('#pt').textContent=pubEdit?'Обновить конфиг':'Опубликовать конфиг';$('#pgo').textContent=pubEdit?'Сохранить новую версию':'Опубликовать';
+ $('#ppw').hidden=!SALES;$('#pn').value=c?c.n:'';$('#pd').value=c?c.d:'';$('#pp').value=c?c.price:0;$('#pnote').value='';$('#pnw').hidden=!pubEdit;$('#pt').textContent=pubEdit?'Обновить конфиг':'Опубликовать конфиг';$('#pgo').textContent=pubEdit?'Сохранить новую версию':'Опубликовать';
  $('#pube').textContent='';$('#pnc').textContent=$('#pn').value.length+'/40';openOv(pov2);$('#pn').focus()};
 $('#pn').addEventListener('input',()=>{$('#pnc').textContent=$('#pn').value.length+'/40'});
 $('#pubf').addEventListener('submit',async e=>{e.preventDefault();const body={n:$('#pn').value,d:$('#pd').value,cat:$('#pc').value,price:+$('#pp').value||0,m:[...$('#pmods').querySelectorAll('input:checked')].map(x=>x.value),cover:pubCol};
@@ -1258,7 +1266,7 @@ document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){pendingTab=tb.dataset.tab;if(location.hash===tb.getAttribute('href')){ptab=pendingTab;pendingTab=null;route(true)}}
  const a=e.target.closest('[data-act]');if(!a)return;const v=a.dataset.v,m=a.dataset.m;
  const H={
-  auth:()=>openAuth(a.dataset.m),logout,launcher:()=>openOv($('#lov')),dlexe:()=>SITE.launcher?location.assign(SITE.launcher):toast('Ссылка на лаунчер ещё не задана (SITE.launcher в коде)','dl'),tg:()=>SITE.support?window.open(SITE.support,'_blank','noopener'):toast('Ссылка на поддержку ещё не задана (SITE.support в коде)','chat'),pm:()=>toast('Личные сообщения заработают с сервером','chat'),
+  auth:()=>openAuth(a.dataset.m),logout,tg:()=>SITE.support?window.open(SITE.support,'_blank','noopener'):toast('Ссылка на поддержку ещё не задана (SITE.support в коде)','chat'),pm:()=>toast('Личные сообщения заработают с сервером','chat'),
   esp:()=>{const k=a.dataset.k;S.esp[k]=S.esp[k]?0:1;save('esp');a.setAttribute('aria-pressed',!!S.esp[k])},
   cmcat:()=>{cmCat=a.dataset.c;cmQ='';cmOpen=null;const q=$('#cmq');if(q)q.value='';drawCM()},
   mtog:()=>{S.mods[m]=!modOn(m);save('mods');a.setAttribute('aria-pressed',modOn(m));a.closest('.mr').classList.toggle('on',modOn(m))},
@@ -1310,11 +1318,11 @@ view.addEventListener('pointermove',e=>{const c=e.target.closest('.spot');if(!c)
 
 /* ---------- поиск Ctrl+K ---------- */
 const pv=$('#pov'),pq=$('#pq'),plist=$('#plist');let items=[],sel=0;
-const PAGES=[['#home','Главная','home'],['#features','Функции','layers'],['#market','Маркет конфигов','cart'],['#buy','Купить подписку','crown'],['#support','Поддержка','help']];
+const PAGES=[['#home','Главная','home'],['#clients','Клиенты','dl'],['#market','Маркет конфигов','cart'],...(SALES?[['#buy','Купить подписку','crown']]:[]),['#support','Поддержка','help']];
 const drawPal=()=>{let g='',h='';items.forEach((it,i)=>{if(it.g!==g){g=it.g;h+=`<h5>${g}</h5>`}h+=`<div class="pi${i===sel?' sel':''}" role="option" aria-selected="${i===sel}" data-i="${i}">${it.av||ic(I[it.i])}<span>${esc(it.t)}</span><small>${esc(it.s)}</small></div>`});plist.innerHTML=h||'<div class="empty">Ничего не найдено</div>'};
 const buildPal=()=>{const q=pq.value.trim().toLowerCase(),has=s=>!q||s.toLowerCase().includes(q);
- const fs=Object.values(MODS).filter(m=>q&&has(m.n+' '+m.d)).slice(0,8).map(m=>({h:'#features',fn:m,t:m.n,s:m.cat.n,i:m.cat.ic,g:'Функции'}));
- const cs=allC().filter(c=>has(c.n+' '+c.a)).slice(0,q?8:4).map(c=>({h:'#c-'+c.id,t:c.n,s:money(c.price),i:'cube',g:q?'Конфиги':'Популярные конфиги'}));
+ const fs=[];
+ const cs=allC().filter(c=>has(c.n+' '+c.a)).slice(0,q?8:4).map(c=>({h:'#c-'+c.id,t:c.n,s:SALES?money(c.price):c.a,i:'cube',g:q?'Конфиги':'Популярные конфиги'}));
  const us=q?[...Object.keys(BU),...Object.keys(S.acc)].filter(n=>has(n)).slice(0,5).map(n=>({h:'#u-'+encodeURIComponent(n),t:n,s:ROLE[uOf(n).role][0],av:avH(n,'xs'),g:'Люди'})):[];
  items=[...fs,...cs,...us,...PAGES.filter(p=>has(p[1])).map(p=>({h:p[0],t:p[1],s:'',i:p[2],g:'Страницы'}))];sel=0;drawPal()};
 const goPal=it=>{closeOv(pv);if(it.fn){cmCat=it.fn.cat.id;cmOpen=it.fn.id;cmQ=''}if(location.hash===it.h)route(true);else location.hash=it.h};
@@ -1334,7 +1342,7 @@ const runBoot=()=>{if(reduce){LOG.forEach((_,i)=>blog(i));endBoot();return}LOG.f
 const endBoot=()=>{if(bootDone)return;bootDone=true;boot.classList.add('done');setTimeout(()=>boot.remove(),800);moveInd(curTab);if(curKey==='home'||!curKey)typeTag();else firstHome=false}
 setInterval(()=>{const o=$('#onl');if(o)o.textContent=fmt(1250+Math.round(Math.sin(Date.now()/9e4)*40+Math.random()*12))},4000);
 try{history.scrollRestoration='manual'}catch(e){}
-start3D();initData().then(()=>{mkLog();$('#ademo').hidden=!DEMO();if(DEMO())$('#fnote').textContent='Демо-режим: сервер не запущен, аккаунты и MentosCoins хранятся только в этом браузере.';applySkin((ME()||{}).skin||null);applyAccent();drawUser();counts();route(true);runBoot()});
+start3D();initData().then(()=>{mkLog();$('#ademo').hidden=!DEMO();if(DEMO())$('#fnote').textContent='Демо-режим: аккаунты хранятся только в этом браузере.';applySkin((ME()||{}).skin||null);applyAccent();drawUser();counts();route(true);runBoot()});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>moveInd(curTab));
 }
 </script>
